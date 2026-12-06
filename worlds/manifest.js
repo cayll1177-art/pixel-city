@@ -1,0 +1,26 @@
+/* ==========================================================================
+   PixelCity World Catalog — worlds/manifest.js
+   Lightweight metadata registry for O(1) lazy loading of city world packs.
+   Add new cities here; scripts are fetched on demand when selected or booted.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  const PixelCity = global.PixelCity;
+  if (!PixelCity || typeof PixelCity.registerManifest !== 'function') return;
+
+  PixelCity.registerManifest([
+    {
+      id: 'seoul',
+      name: 'Seoul',
+      country: 'South Korea',
+      title: 'Namsan & Seoul Panorama',
+      scripts: [
+        'worlds/seoul/map-config.js',
+        'worlds/seoul/sprites.js',
+        'worlds/seoul/backdrop.js',
+        'worlds/seoul/effects.js'
+      ]
+    }
+  ]);
+})(window);

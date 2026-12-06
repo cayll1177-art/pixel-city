@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pixel City</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- External Top HUD Bar (User-Facing, Multi-City Ready) -->
+    <header id="top-hud-bar" class="top-hud-bar">
+      <div class="hud-top-left hud-hideable">
+        <div id="hud-city-wrap" class="hud-city-wrap">
+          <span class="hud-brand-mark" aria-hidden="true"></span>
+          <select id="hud-city-select" class="hud-city-select" aria-label="Select city"></select>
+        </div>
+        <div class="hud-panel zone-panel">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <span id="hud-zone-name">Loading...</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="btn-guide" class="pixel-btn hud-hideable" type="button" title="Show or hide controls guide">GUIDE</button>
+        <button id="btn-mute" class="pixel-btn hud-hideable" type="button" title="Toggle sound (M)">SOUND</button>
+        <button id="btn-hide-ui" class="pixel-btn btn-hide-ui" type="button" title="Hide or show HUD (H)">HIDE</button>
+      </div>
+    </header>
+
+    <!-- Main Unobstructed Pixel Canvas Viewport -->
+    <div id="viewport-frame" class="viewport-frame">
+      <canvas id="game-canvas" aria-label="Pixel City interactive world"></canvas>
+
+      <!-- Bottom-Left Key Hints (toggled via GUIDE button) -->
+      <div id="hud-hints" class="hud-bottom-left hud-hideable hidden">
+        <div class="hud-panel hints-panel">
+          <span class="hint-item"><kbd>WASD</kbd>/<kbd>ARROWS</kbd> Move</span>
+          <span class="hint-sep">|</span>
+          <span class="hint-item"><kbd>SHIFT</kbd> Run</span>
+          <span class="hint-sep">|</span>
+          <span class="hint-item"><kbd>SPACE</kbd>/<kbd>E</kbd> Explore</span>
+          <span class="hint-sep">|</span>
+          <span class="hint-item"><kbd>M</kbd> Sound</span>
+          <span class="hint-sep">|</span>
+          <span class="hint-item"><kbd>H</kbd> Hide UI</span>
+        </div>
+      </div>
+
+      <!-- Pixel City Typewriter Dialogue Box -->
+      <div id="dialogue-box" class="dialogue-box hidden" role="dialog" aria-live="polite">
+        <div class="dialogue-header">
+          <span id="dialogue-speaker" class="dialogue-speaker"></span>
+          <span id="dialogue-page" class="dialogue-page">1/1</span>
+        </div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <div class="dialogue-footer">
+          <span class="dialogue-hint">[SPACE / E]</span>
+          <span id="dialogue-arrow" class="dialogue-arrow">&#9660;</span>
+        </div>
+      </div>
+
+      <!-- Mobile / Touch D-Pad (shown on coarse pointers / narrow viewports) -->
+      <div id="touch-controls" class="touch-controls hud-hideable" aria-label="Touch controls">
+        <div class="dpad">
+          <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move Up">&#9650;</button>
+          <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move Left">&#9664;</button>
+          <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move Right">&#9654;</button>
+          <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move Down">&#9660;</button>
+        </div>
+        <div class="touch-actions">
+          <button id="touch-sprint" class="pixel-btn touch-act-btn" type="button">RUN</button>
+          <button id="touch-interact" class="pixel-btn touch-act-btn touch-act-primary" type="button">ACT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- City-Agnostic PixelCity Engine -->
+  <script src="engine/core.js"></script>
+  <script src="engine/draw-utils.js"></script>
+  <script src="engine/composer.js"></script>
+  <script src="engine/kits/pixel-font.js"></script>
+  <script src="engine/kits/sky-water-kit.js"></script>
+  <script src="engine/kits/terrain-kit.js"></script>
+  <script src="engine/kits/arch-kit.js"></script>
+  <script src="engine/kits/foliage-kit.js"></script>
+  <script src="engine/effects-kit.js"></script>
+  <script src="engine/world.js"></script>
+  <script src="engine/entities.js"></script>
+  <script src="engine/renderer.js"></script>
+
+  <!-- Lightweight World Catalog (City World Packs Loaded Lazily On Demand) -->
+  <script src="worlds/manifest.js"></script>
+</body>
+</html>
