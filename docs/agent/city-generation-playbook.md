@@ -1,201 +1,223 @@
-# 도시 생성 플레이북 (Reference-to-City SOP)
+# City Generation Playbook (Seoul-Benchmark Reference-to-City SOP)
 
-사용자가 **특정 도시의 레퍼런스 이미지를 첨부하고 도시 제작을 요청**했을 때, 모든 에이전트가 어떤 도시·지형·시간대 입력에도 일관된 `Pixel City` 16-bit 픽셀아트 품질을 산출하기 위한 표준 실행 프로토콜이다.
+This playbook is the mandatory standard operating protocol for all agents creating a new city in **Pixel City**. Its goal is to guarantee that every new city (e.g., London, Paris, Tokyo, New York, Venice, Rome) matches the **handcrafted 16-bit density, architectural authenticity, storytelling depth, and living-world energy** established by the flagship **Seoul** world pack (`worlds/seoul/`).
 
-> **핵심 원칙**: 신규 도시 생성 시 **절대로 1회 작성(1-Shot)으로 종료하지 않는다.** 반드시 **Stage 0(해부) → Pass 1 → Pass 2 → Pass 3(+α 보강) → Pass 4(라이브 이펙트 & 시각 대조)**의 최소 3회 이상 반복 드로잉과 각 회차의 자가 검수 게이트(Critique Gate)를 통과해야 한다.
-
----
-
-## 1. Stage 0 — 레퍼런스 이미지 7-Point 해부 프로토콜
-
-코드를 작성하기 전에 첨부된 레퍼런스 이미지를 분석하여 아래 7가지 명세를 `worlds/<city_slug>/map-config.js` 설계의 청사진으로 확정한다.
-
-1. **공간 아키타입 선택 (5대 표준 아키타입)**
-   - **A. 파노라마 전망형 (Overlook Panorama)**: 근경 고지대 광장/산책로 + 중경 강/도심 + 원경 수평선 (예: 서울 남산, 피렌체 미켈란젤로 광장, 리우)
-   - **B. 수변·운하 교차형 (Waterfront & Canal)**: 수계가 화면 중앙/대각선을 관통하고 교량과 양안 데크가 연결 (예: 베네치아, 암스테르담, 파리 센강, 싱가포르)
-   - **C. 고밀도 도심·교차로형 (Urban Canyon & Crossing)**: 하늘 비중이 낮고 3/4 시점 빌딩숲·네온사인·횡단보도 중심 (예: 도쿄 시부야/신주쿠, 뉴욕 타임스스퀘어)
-   - **D. 해안·절벽 마을형 (Coastal & Terraced Cliff)**: 바다/항만 + 계단식 경사 지형 건축물 (예: 산토리니, 아말피, 부산 감천/해운대, 시드니)
-   - **E. 역사·성곽 광장형 (Historic Plaza & Citadel)**: 석조/목조 전통 건축, 성벽, 첨탑/돔, 돌바닥 광장과 노천카페 (예: 교토 기온, 프라하, 로마)
-   - 필요 시 주 아키타입 1개 + 보조 아키타입 1개를 조합한다.
-2. **Y-Band 깊이 분할 (`1280×720` 수직 매핑)**
-   - 원경 하늘(`y0..y1`), 수평선·원경 스카이라인(`y1..y2`), 중경 수계·지구(`y2..y3`), 근경 주 보행 무대(`y3..720`)의 Y 구간을 픽셀 단위로 확정한다.
-   - 원근 깊이감이 큰 아키타입(B, C, D 등)은 `cfg.perspective = { minY, maxY, minScale, maxScale }`를 지정해 캐릭터 크기와 이동 속도를 자연스럽게 보정한다.
-3. **시그니처 랜드마크 3~6개 바운딩 박스 정의**
-   - 도시를 한눈에 식별할 수 있는 핵심 건축물·교량·조형물 3~6개의 중심 좌표(`cx, cy`), 폭·높이(`w, h`), 고유 조형 요소(첨탑, 돔, 아치, 외장재, 시그니처 간판)를 정의한다.
-4. **주광원 방향 및 32~64색 로파이 팔레트 추출**
-   - 주광원 방향(좌상단 석양, 야간 네온, 정오 직사광, 흐린 새벽 등)을 고정해 모든 건물의 밝은 면/어두운 3/4 측면 방향을 통일한다.
-   - `palette.outline`(공통 짙은 외곽선 1색) + 하늘 4단 + 수계 4단 + 지형/석재 4단 + 식생 5단 + 건축 주조/보조/강조색으로 조화로운 32~64색 팔레트를 구성한다.
-5. **보행 동선(`walkableZones`) 및 스토리 랜드마크(`landmarks`) 설계**
-   - 플레이어가 레퍼런스 속 매력적인 공간(광장, 산책로, 계단, 교량, 상점가)을 끊김 없이 이동할 수 있게 `walkableZones` 폴리곤과 `spawn` 좌표를 설계한다.
-   - `landmarks` 6~15개(상호작용 반경 `radius`와 스토리 `pages`)를 보행 영역에 닿도록 배치한다.
-6. **지역 고유 생활상(Local Flavor) 및 탈것 추출**
-   - 해당 도시의 상징적 이동체(예: 순환버스, 트램, 곤돌라, 페리, 택시, 열기구), 거리 소품(가로등 양식, 노점, 공중전화, 석등), NPC 의상(`extraSkins`)과 행동 트레이트(`traits`: `photographer`, `busker`, `umbrella` 또는 커스텀 트레이트)를 정의한다.
-7. **`RegionMask` 금지 영역(`cfg.regions`) 정의**
-   - 수계(`water`), 차도(`road`), 보행 광장(`plaza`), 대형 건물 바닥(`building`) 등 식생·잔디·바위 스캐터가 절대 침범하면 안 되는 폴리곤/사각형을 `cfg.regions`에 먼저 등록한다.
+> **Core Rule — Never Ship a Sparse 1-Shot City**:
+> A city with only 4–5 isolated landmarks surrounded by generic buildings and flat green fill **fails Visual QA**. Every city must meet the **Seoul Quantitative Density & Content Benchmark** below, progress through **Stage 0 → Pass 1 → Pass 2 → Pass 3 (+3-2/3-3 density passes) → Pass 4 (Living World & Zoomed Quadrant QA)**, and pass every Critique Gate.
 
 ---
 
-## 2. Pixel City 16-Bit 아트 디렉션 핵심 수칙
+## 1. The Seoul Quality Benchmark (Mandatory Density & Content Floor)
 
-1. **안티앨리어싱·블러·그라데이션 객체 금지**
-   - 모든 캔버스는 `imageSmoothingEnabled = false`를 유지한다.
-   - `createLinearGradient`, `createRadialGradient`, `shadowBlur`, CSS 필터를 금지하고 **계단식 픽셀 밴드 + Bayer 디더링(`DrawUtils.drawDitherSeam`) + 정수 좌표(`Math.round` / `Math.floor`)**만 사용한다.
-2. **박스형 단조로움(Boxy Rectangles) 및 둥근 블롭 금지**
-   - 모든 건물은 **정면(밝음/중간) + 3/4 음영 측면 + 지붕/처마(Coping) + `1px` 외곽선(`palette.outline`)**을 갖춘다.
-   - 구름은 4-lobe 계단식 타원(`SkyWaterKit.drawClouds`), 수목은 4단 톱니 침엽수·3슬래브 활엽수·소나무·야자수(`FoliageKit`)로 표현하여 단순 원형 블롭을 배제한다.
-3. **접지감(Grounding) 확보**
-   - 모든 건물, 전경 소품(`foregroundProps`), 수목, 차량, 캐릭터 하단에는 반투명 픽셀 접지 그림자(`globalAlpha` + 고정 Hex) 또는 기단(Plinth)/연석(Curb)을 배치한다.
-4. **보행 영역 가독성 유지**
-   - `walkableZones` 바닥(광장, 보도, 계단)은 배경 숲이나 지붕보다 채도를 절제하고 명도 대비를 정리해 `16×24` 캐릭터와 `!` 말풍선이 선명하게 구분되도록 한다.
+Before considering any new city "complete", verify it meets or exceeds these concrete minimums derived from `worlds/seoul/`:
 
----
-
-## 3. 최소 3회+(4-Stage) 반복 드로잉 및 자가 검수 게이트(Critique Gate)
-
-`SceneComposer.defineBackdrop('<city_slug>', (composer, cfg, kits) => { ... })`를 사용하여 패스별로 구조화하며, 각 게이트를 통과하기 전에는 다음 패스로 넘어가지 않는다.
-
-### Pass 1 (`layout-and-masks`) — 구도·원근·실루엣 & `RegionMask`
-- **드로잉 범위**:
-  - 하늘 다단 밴드 + Bayer 디더링 경계 + 천체/수평선 글로우/별 + 구름 (`SkyWaterKit`)
-  - 원경 산맥/수평선/바다/강·운하 수계 밴드 + 해안/호안 제방 (`SkyWaterKit`, `TerrainKit`)
-  - 지형 슬로프/기반 매스, 주요 도로(`TerrainKit.drawRoadPath`), 광장 바닥 기반 및 옹벽 매스
-  - 시그니처 랜드마크의 대략적 실루엣 자리 확보 및 `RegionMask`(`cfg.regions` 또는 `mask.addPoly` / `mask.addRect`) 완성
-- **Gate 1 자가 검수 체크리스트**:
-  - [ ] `?city=<id>&dev=1&maxPass=1`에서 레퍼런스 이미지 대비 하늘:중경:근경 비율과 수평선 높이가 일치하는가?
-  - [ ] `D` 키 디버그 오버레이에서 `spawn`이 `walkableZones` 내부에 있고 모든 보행 구역이 끊김 없이 연결되는가?
-  - [ ] `RegionMask` 시안색 영역이 수계·차도·광장·건물 바닥을 정확히 감싸는가?
-
-### Pass 2 (`structures-and-foliage`) — 건축·지형 구조화·식생 & `sprites.js`
-- **드로잉 범위**:
-  - 시그니처 랜드마크 3~6개의 3/4 입체 기단·입면·지붕·첨탑/돔 정밀 구현
-  - 지구별 상업 빌딩·주거 가옥·아파트·교량·옹벽·계단·성곽 (`ArchKit`, `TerrainKit`)
-  - `RegionMask`를 통과시킨 수종별 Y-정렬 수목 클러스터 (`FoliageKit.scatterCluster`)
-  - 플레이어가 앞뒤를 지나갈 전경 오프스크린 소품/정자/정류장/상점 (`worlds/<city>/sprites.js` → `SpriteAtlas.props` / `worldSprites`)
-- **Gate 2 자가 검수 체크리스트**:
-  - [ ] `?city=<id>&dev=1&maxPass=2`에서 수면·차도·광장 위 식생/소품 침범이 **0건**인가?
-  - [ ] 모든 건물이 평면 사각형이 아닌 3/4 입체면, 지붕 처마, `1px` 외곽선을 갖추었는가?
-  - [ ] 전경 소품(`foregroundProps`)의 `yBase`와 `colliders`가 일치하여 캐릭터가 앞뒤로 자연스럽게 가려지는가?
-
-### Pass 3 (`micro-details-and-fixtures`, 필요 시 Pass 3-2 / 3-3 보강) — 마이크로 디테일 & 밀도 마감
-- **드로잉 범위**:
-  - 광장 타일 변주/아이소메트릭·직교·코블스톤 패턴(`TerrainKit.drawPavedPlaza`), 돌길 자갈·이끼·바위(`TerrainKit.scatterGroundDetails`)
-  - `PixelFont` 기반 상점 간판·돌출 네온·역명판·표지판, 줄무늬 어닝, 노점(`ArchKit.drawStreetStall`)
-  - 난간 및 장식(`TerrainKit.drawRailing`), 벤치(`ArchKit.drawBench`), 가로등/석등(`ArchKit.drawStreetlampPost`), 수면 네온 반사(`SkyWaterKit.drawWaterReflection`)
-  - **Dead Zone 제거(3-2, 3-3차 보강)**: 화면 구석·경계면·도로변에 텅 빈 구간이 보이면 소품·화단·식생·접지 그림자로 추가 보강
-- **Gate 3 자가 검수 체크리스트**:
-  - [ ] `?city=<id>&dev=1&maxPass=3`에서 화면 전체에 밀도가 비는 Dead Zone이 없는가?
-  - [ ] 레퍼런스 이미지의 핵심 분위기(석양, 야경 네온, 벚꽃, 해안 빛 등)와 색온도가 살아 있는가?
-  - [ ] 보행 구역의 캐릭터 가독성이 저해되지 않는가?
-
-### Pass 4 (`Living World & Visual QA`) — 라이브 이펙트·NPC·레퍼런스 최종 대조
-- **드로잉 및 통합 범위**:
-  - `cfg.effects`에 `EffectsKit` 선언적 이펙트(교통, 경로 차량, 군중, 선박, 가로등 플리커, 비콘, 미디어 파사드, 불꽃놀이/글자 불꽃, 항공기, 표류 스프라이트, 날씨) 연결
-  - 필요 시 `worlds/<city>/effects.js`에 도시 고유 시그니처 이펙트 추가 (**Strict Zero-GC 규약 준수**)
-  - `npcSpawns`(스킨, 웨이포인트, `traits`) 및 `landmarks` 대화 텍스트 완성, `worlds/manifest.js` 등록
-  - `?city=<id>&dev=1&ref=<imgUrl>&refAlpha=0.35`로 레퍼런스 이미지와 최종 시각 대조 후 오차 발견 시 Pass 2~3에 역반영
+| Dimension | Minimum Quality Floor | Flagship Seoul Reference (`worlds/seoul/`) |
+| :--- | :--- | :--- |
+| **Named Districts / Zones** | **8–12 distinct districts** tiling 100% of `1280×720` (zero unauthored empty voids) | 12 zones: Lotte World, Han River & Sebitseom, Yeouido, Seoul Station, Airport, DDP, Hanok Village, Expanded Myeong-dong, Namsan Summit, Namsan Park, Itaewon Festival, Haebangchon |
+| **Custom Hand-Drawn Hero Landmarks** | **10–15 bespoke architectural routines** (not generic `ArchKit` boxes) | N Seoul Tower, Palgakjeong, Bongsudae, Lotte World Tower, Lotte World (Dome/Gyro Drop/Castle/Coaster/Viking), National Assembly, 63 Building, Sebitseom, Old + KTX Seoul Station, Airport Terminal + ATC, DDP, 6 Hanoks, Myeong-dong Cathedral, Central Mosque, Namsan Library, Shinheung Market |
+| **Legible Real-World / Local Signage** | **15–25 crisp signs** via `PixelFont` / `ArchKit.MICRO_FONT` | `SEOUL`, `KTX`, `AIRPORT`, `DAISO`, `OLIVE YOUNG`, `KPOP`, `MART`, `MALL`, `CINE`, `HOTEL`, `BANK`, `CAFE`, `BAR`, `ITAEWON`, `MARKET`, `LIBRARY`, `24H`, `BAKE`, `LOCK`, `BUS` |
+| **Living Storytelling Micro-Hubs** | **4+ everyday-life cultural hubs** (festivals, markets, parks, queues, leisure) | Itaewon Global Village Festival (12 country booths + world flags + stage), Shinheung Market, Myeong-dong street-food alley, Namsan Park (brook + footbridge + badminton court), Bus Stop queue (12 passengers), Hangang Floating Concert Deck |
+| **Interactive Landmarks (`cfg.landmarks`)** | **10–16 reachable story triggers** (100% inside `walkableZones`, 0 inside `colliders`) | 14 interactive triggers with 2-page lore each |
+| **Animated NPCs (`cfg.npcSpawns`)** | **45–75+ varied NPCs** (strollers, queues, photographers, buskers, seated groups; 0 collider overlaps) | 70+ NPCs across plaza, steps, bus stop, trails, and overlooks |
+| **Concurrent Live Animation Layers** | **8–12 simultaneous animated systems** (`cfg.effects` + custom `effects.js`) | Blue & Green buses with station stops, bridge/riverfront traffic, 8+ crowd streams, 15+ watercraft, dual cable cars, live runway takeoff + cruising jet, Lotte World rides, rainbow fountain, fireworks + word fireworks, festival spotlights, flickering lamps |
+| **Custom Art vs. Kit Ratio** | Kits for infill only; **bespoke pixel routines** for every hero monument, festival, market & transit hub | `backdrop.js` (~5,000 lines), `map-config.js` (~1,150 lines), `sprites.js` (~840 lines), `effects.js` (~460 lines) |
 
 ---
 
-## 4. `?dev=1` 개발자 시각 검증 명령어 가이드
+## 2. Stage 0 — Reference Anatomy & Full-Canvas District Grid Blueprint
 
-> **주의 (`ui-ux-guidelines.md` 준수)**: 아래 검증 도구와 단축키는 **`?dev=1` 쿼리가 있을 때만 활성화**되며, 일반 사용자 화면(HUD)에는 개발자 버튼이나 디버그 UI를 절대 노출하지 않는다.
+Before writing any code, complete the 8-point blueprint below and lock it into `worlds/<city_slug>/map-config.js`.
 
-### URL 쿼리 파라미터
-| 쿼리 예시 | 동작 |
-| --- | --- |
-| `?city=<id>&dev=1` | 해당 도시를 개발자 검증 모드로 부팅 |
-| `?city=<id>&dev=1&maxPass=1` | `Pass 1`까지만 렌더링 (`maxPass=1`, `2`, `3` 지원) |
-| `?city=<id>&dev=1&ref=<imgUrl>&refAlpha=0.35` | 레퍼런스 이미지를 지정 투명도(`0.0~1.0`, 기본 `0.35`)로 캔버스 위에 반투명 오버레이 |
+### 2.1 Eight-Point City Specification
+1. **Spatial Archetype (Combine 1 Primary + 1 Secondary)**:
+   - **A. Overlook Panorama**: Elevated foreground plaza + midground river/districts + distant skyline (Seoul, Florence, Rio, Edinburgh)
+   - **B. Waterfront & Canal**: Waterway cutting across the frame with bridges and dual-bank promenades (London Thames, Paris Seine, Venice, Amsterdam, Singapore)
+   - **C. Urban Canyon & Crossing**: Low sky ratio, 3/4 skyscrapers, iconic junctions, neon billboards, transit (Tokyo Shibuya/Shinjuku, New York Times Square, Hong Kong)
+   - **D. Coastal & Terraced Cliff**: Harbor/sea + stepped hillside village (Santorini, Amalfi, Sydney, Lisbon, Busan)
+   - **E. Historic Plaza & Citadel**: Cobblestone square, cathedral/dome/spire, arcades, open-air cafes (Prague, Rome, Vienna, Kyoto)
+2. **Vertical Y-Band Depth Partitioning (`1280×720`)**:
+   - Assign exact Y ranges for Sky (`y0..y1`), Distant Mountains/Skyline (`y1..y2`), Waterway/Midground Districts (`y2..y3`), and Foreground Walkable Stage (`y3..720`).
+   - Configure optional `cfg.perspective = { minY, maxY, minScale, maxScale }` for deep-perspective layouts.
+3. **Full-Canvas 2D District Grid (Mandatory Anti-Dead-Zone Map)**:
+   - Partition the entire `1280×720` canvas into a **3×3 or 4×3 grid** (West / Center-West / Center-East / East × Horizon / Midground / Foreground).
+   - **Every single cell must have an assigned named district, landmark, park, waterway, or street activity.** No cell may be left as plain grass, flat asphalt, or copy-pasted filler.
+4. **10–15 Signature Landmark Bounding Boxes**:
+   - Define exact `(cx, cy, w, h)` footprints, custom silhouette features (spires, domes, glass roofs, Gothic arches, Ferris wheels, truss bridges, terminals), and exact signage strings.
+5. **Key Light Direction & Mood-Harmonized 32–64 Color Palette**:
+   - Lock one consistent directional key light (e.g., upper-left golden sunset, blue-hour twilight, crisp overcast London dusk, warm Parisian evening).
+   - **Palette Harmonization Rule**: Harmonize every brand sign, rooftop, and distant skyscraper to the scene's ambient color temperature. Avoid raw unmuted `#ff0000` / `#00ff00` primaries that clash with golden-hour or twilight palettes; tint distant skylines with 5–7 gentle pastel/atmospheric tones (`ArchKit.drawDistantSkyline` `palettes`).
+6. **Walkable Circulation (`walkableZones`) & Reachable Landmarks (`landmarks`)**:
+   - Connect all foreground plazas, promenades, stairs, bridges, and viewing terraces seamlessly.
+   - Verify mathematically that `spawn` and every `landmark` center lie inside `walkableZones` and outside all `colliders`.
+7. **Local Flavor, Iconic Transit & Living Stories**:
+   - Specify signature city transit (double-decker buses, black cabs, river clippers, metro entrances, trams, gondolas, cable cars, regional rail, airport jets), street furniture (telephone boxes, kiosks, bookstalls, lamp styles), `extraSkins`, and NPC `traits` (`photographer`, `busker`, `umbrella`, or custom traits).
+8. **`RegionMask` Exclusion Polygons (`cfg.regions`)**:
+   - Register all `water`, `road`, `plaza`, and `building` polygons upfront so `FoliageKit.scatterCluster` and `TerrainKit.scatterGroundDetails` never draw trees or boulders on streets, water, or roofs.
 
-### `?dev=1` 전용 키보드 단축키 (`engine/core.js`, `engine/renderer.js`)
-| 키 | 기능 |
-| --- | --- |
-| `1` / `2` / `3` | 배경을 각각 `Pass 1` / `Pass 2` / `Pass 3`까지만 즉시 재렌더링 |
-| `0` | 전체 패스(`ALL`) 렌더링으로 복귀 |
-| `D` | 디버그 오버레이 토글 (`100px` 좌표 그리드, 시안색 `RegionMask`, 초록 `walkableZones`, 빨강 `colliders`, 노랑 `landmarks`, 마우스 크로스헤어; 클릭 시 콘솔에 `[x, y]` 출력) |
-| `R` | 레퍼런스 이미지 오버레이 표시/숨김 토글 (`&ref=` 지정 시) |
-| `[` / `]` | 레퍼런스 이미지 오버레이 투명도(`refAlpha`) `-0.1` / `+0.1` 조절 |
+### 2.2 Concrete Multi-City District Grid Recipes (Target Density Examples)
+
+Use these reference blueprints to calibrate content density when creating new cities:
+
+| Band / Column | London (Thames Twilight Panorama) | Paris (Seine Golden-Hour Panorama) |
+| :--- | :--- | :--- |
+| **Horizon West** | Canary Wharf pastel towers + Heathrow approaching airliner | La Défense pastel towers + Arc de Triomphe + Montgolfière balloon |
+| **Horizon Center** | St. Paul's Cathedral dome + The Shard (live media/beacon) + Gherkin & Walkie-Talkie | Sacré-Cœur Basilica & Montmartre windmill + distant Haussmann skyline |
+| **Horizon East** | London Eye (slowly rotating cabins in `effects.js`) + Westminster & Big Ben clockface | Eiffel Tower (live hourly sparkling lights in `effects.js`) + Champ de Mars |
+| **Waterfront / Mid** | River Thames + Tower Bridge (animated bascule lift / traffic) + Thames Clippers, ferries & sailboats | River Seine + Pont Alexandre III & Pont Neuf + Bateaux Mouches cruise boats + green Bouquiniste bookstalls |
+| **Midground West** | Soho & Piccadilly Circus (curved billboards, `THEATRE`, `PUB`, `TEA`, red double-decker buses & black cabs) | Louvre Glass Pyramid & Cour Napoléon courtyard + museum queue |
+| **Midground East** | Borough Market (arched iron roof, food stalls, `MARKET`, `BAKERY`, `COFFEE` crowds) | Notre-Dame Cathedral (twin towers, rose window) + Île de la Cité promenade |
+| **Foreground Stage** | Walkable South Bank / Covent Garden Plaza (street buskers, red telephone boxes, Underground Roundel entrance, waiting bus queue, riverside benches & lamps) | Walkable Left Bank / Trocadéro & Rue Cler Plaza (Art Nouveau `METRO` entrance, outdoor bistro tables, `CAFE`/`PATISSERIE`/`BISTRO`, flower stalls, buskers, painters) |
+| **Foreground Side Parks** | Hyde Park / St. James's Park (pond, ducks, wooden footbridge, tennis/lawn, diverse oaks/cypress/autumn foliage) | Luxembourg Gardens (octagonal Medici pond with toy sailboats, stone balustrade, clipped cypress & chestnut rows) |
 
 ---
 
-## 5. 공통 픽셀 키트 및 `EffectsKit` 빠른 참조표
+## 3. Pixel City 16-Bit Art Direction Rules
 
-`SceneComposer.defineBackdrop` 콜백의 `kits` 인자(`{ MathUtils, DrawUtils, ColorUtils, PathUtils, PixelFont, SkyWaterKit, TerrainKit, ArchKit, FoliageKit }`) 또는 `PixelCity.<Kit>`으로 접근한다.
+1. **Strict Pixel Discipline (No Blur, Anti-Aliasing, or Canvas Gradients)**:
+   - Keep `imageSmoothingEnabled = false` everywhere.
+   - Never use `createLinearGradient`, `createRadialGradient`, `shadowBlur`, or CSS filters. Use **stepped color bands + Bayer dithering (`DrawUtils.drawDitherSeam`) + integer coordinates (`Math.round` / `Math.floor`)**.
+2. **No Flat Boxes or Simplistic Blobs**:
+   - Every building requires a **lit front facade + 3/4 shaded side face + detailed roof/coping + `1px` dark outline (`palette.outline`)**.
+   - Never rely exclusively on `ArchKit.drawCommercialBuilding` for hero monuments. Write bespoke pixel drawing routines for iconic architecture (domes, trusses, Gothic spires, tiled roofs, glass domes, markets, festival stages, airports).
+3. **Tree & Foliage Diversity Rule**:
+   - Never fill a hillside or park with a single repetitive tree silhouette. Combine **4–6 distinct species** (`drawConifer`, `drawCypress`, `drawMapleTree`, `drawGinkgoTree`, `drawBroadleaf`, `drawPine`, `drawPalm`) in Y-sorted order with natural height and color variation.
+4. **Crisp District Boundaries & Grounding**:
+   - Separate adjacent terraced districts with `3–4px` stone retaining curbs, sidewalks, stairs, or tree buffers so rooftops never jam flush against an upper terrace.
+   - Ground every prop, vehicle, building, tree, and character with subtle contact shadows or plinths.
+5. **Walkable Stage Legibility**:
+   - Keep `walkableZones` slightly calmer in value contrast than surrounding roofs/trees so `16×24` characters and `!` speech bubbles read instantaneously.
+   - Keep aerial wires/cables subtle (`globalAlpha ~0.55–0.65`) when crossing over shop signage.
 
-### 5.1 코어 & 기본 기하 (`engine/core.js`, `engine/draw-utils.js`)
+---
+
+## 4. 4-Stage Iterative Pipeline & Mandatory Multi-Round Zoomed QA
+
+Structure every city backdrop with `SceneComposer.defineBackdrop('<city_slug>', (composer, cfg, kits) => { ... })`. Do not advance past a stage until its Critique Gate passes.
+
+### Pass 1 (`layout-and-masks`) — Composition, Horizon, Roads, Waterways & `RegionMask`
+- Sky bands, Bayer dither seams, clouds/celestial glow (`SkyWaterKit`)
+- Distant mountains/horizon, water bodies, embankments (`SkyWaterKit`, `TerrainKit`)
+- Terrain hills, arterial road network (`TerrainKit.drawRoadPath`), plaza base polygons, retaining wall masses
+- Full `RegionMask` registration (`cfg.regions` + dynamic `mask.addPoly`/`mask.addRect`)
+- **Gate 1**: Verify at `?city=<id>&dev=1&maxPass=1` with `D` overlay that sky/water/ground proportions match the blueprint, `spawn` and all `walkableZones` connect cleanly, and cyan `RegionMask` covers every road, waterway, plaza, and major building footprint.
+
+### Pass 2 (`structures-and-foliage`) — Hero Landmarks, Districts, Foliage & `sprites.js`
+- Bespoke hand-drawn pixel routines for all **10–15 signature landmarks**
+- Multi-tone distant skyline (`ArchKit.drawDistantSkyline` with `palettes`), bridges, commercial/residential districts, markets, parks, and cultural hubs
+- Y-sorted multi-species tree clusters filtered through `RegionMask` (`FoliageKit`)
+- Y-sorted foreground props in `worlds/<city>/sprites.js` (`SpriteAtlas.props` / `worldSprites`)
+- **Gate 2**: Verify at `?city=<id>&dev=1&maxPass=2` that there are **0** trees/props intruding on roads, water, or roofs, all hero buildings show rich architectural silhouettes and 3/4 depth, and `foregroundProps` `yBase` matches `colliders`.
+
+### Pass 3 (`micro-details-and-fixtures` + Mandatory Pass 3-2 / 3-3 Refinement Rounds)
+- Isometric/cobble plaza paving (`TerrainKit.drawPavedPlaza`), pebbles, wildflowers, and stone curbs (`TerrainKit.scatterGroundDetails`)
+- **15–25 crisp real-world/local signs** (`PixelFont` / `ArchKit.MICRO_FONT`), striped awnings, street stalls (`ArchKit.drawStreetStall`), festival garlands, string lights, fountains, benches (`ArchKit.drawBench`), lamps (`ArchKit.drawStreetlampPost`), water reflections (`SkyWaterKit.drawWaterReflection`)
+- **Dead Zone & Seam Audit (Pass 3-2 / 3-3)**: Inspect every single grid cell from Stage 0. Eliminate every sparse corner, tight rooftop seam, stray lamp, or flat grass void by adding curated micro-stories (planters, stalls, park courts, fountains, diverse trees, signage).
+- **Gate 3**: Verify at `?city=<id>&dev=1&maxPass=3` that all 8–12 districts feel densely inhabited, cohesive in color saturation, and rich in city-specific identity.
+
+### Pass 4 (`living-world-and-zoomed-qa`) — Live Effects, NPCs & Mandatory Zoomed Browser QA
+- Configure **8–12 concurrent live animation layers** in `cfg.effects` (`EffectsKit`) + bespoke kinetic city landmarks in `worlds/<city>/effects.js` (Strict Zero-GC — zero `rgba()` string concatenation, zero per-frame object/array/closure allocations)
+- Populate **45–75+ NPCs** with queues, strolling loops, photographers, buskers, and local `extraSkins`
+- Register the city in `worlds/manifest.js` with versioned script URLs (`?v=1.0.0`)
+- **Mandatory Automated Integrity Check**: Run a Node geometry verification script confirming:
+  - `0` JS syntax errors across all files
+  - `0` `landmarks` outside `walkableZones` or inside `colliders`
+  - `0` plaza `npcSpawns` inside `colliders`
+  - `0` dynamic `rgba`/`hsla` allocations in `effects.js`
+- **Mandatory Zoomed Browser QA (Never Rely on 1× Overview Alone)**:
+  1. Load `?city=<id>` in the browser (`1280×800`), confirm `0` console errors and `100%` HTTP 200 responses.
+  2. Inspect both the full `1280×720` render **and 2× zoomed crops of all 4 quadrants (NW, NE, SW, SE) + hero landmarks**.
+  3. Check specifically for: stray lamps on roofs, NPCs overlapping props, overly saturated neon signs clashing with ambient lighting, unreadable micro-fonts, tight unseparated district seams, and repetitive tree shapes.
+  4. Backport any visual issue into Pass 2/3 and re-verify before shipping.
+
+---
+
+## 5. `?dev=1` Developer Inspection Tools
+
+> **UI/UX Rule**: Developer inspection shortcuts are active **only when `?dev=1` is present** in the URL. Never expose developer buttons in the production HUD.
+
+| URL Parameter / Key | Behavior |
+| :--- | :--- |
+| `?city=<id>&dev=1` | Boot target city in developer inspection mode |
+| `?city=<id>&dev=1&maxPass=1\|2\|3` | Render cumulatively through Pass 1, 2, or 3 |
+| `?city=<id>&dev=1&ref=<url>&refAlpha=0.35` | Overlay reference image at given opacity (`0.0–1.0`) |
+| `1` / `2` / `3` / `0` | Switch rendered backdrop pass (`Pass 1`, `1–2`, `1–3`, `ALL`) |
+| `D` | Toggle debug overlay (`100px` grid, cyan `RegionMask`, green `walkableZones`, red `colliders`, yellow `landmarks`; click logs `[x, y]`) |
+| `R` / `[` / `]` | Toggle reference image overlay and adjust opacity by `-0.1` / `+0.1` |
+
+---
+
+## 6. Shared Pixel Kits & `EffectsKit` Quick Reference (Synced)
+
+Access via the `kits` argument in `SceneComposer.defineBackdrop` (`{ MathUtils, DrawUtils, ColorUtils, PathUtils, PixelFont, SkyWaterKit, TerrainKit, ArchKit, FoliageKit }`) or `PixelCity.<Kit>`.
+
+### 6.1 Core & Geometry (`engine/core.js`, `engine/draw-utils.js`)
 - **`ColorUtils`**: `hslToHex(h, s, l)`, `buildHueLUT(steps, sat, light)`, `fillRectAlpha(ctx, x, y, w, h, hex, alpha)`, `HUE_LUT_64`, `HUE_LUT_BRIGHT_64`
 - **`PathUtils`**: `compile(pts)`, `sample(compiled, t, outVec)`, `sampleBySegment(compiled, t, outVec)`
-- **`DrawUtils`**: `fillPoly(ctx, pts)`, `drawStrokePath(ctx, pts, width, col)`, `drawLineThick(ctx, x1, y1, x2, y2, w, col)`, `fillPixelDisc(ctx, cx, cy, r)`, `fillPixelDisc1px(ctx, cx, cy, r)`, `fillPixelEllipse(ctx, cx, cy, rx, ry)`, `drawDitherSeam(ctx, x0, y0, w, h, col, densityThreshold)`, `clipPoly(ctx, pts, drawFn)`, `drawDashedPath(ctx, pts, col, width, dashLen, gapLen)`, `drawMountainRidge(ctx, x0, x1, baseY, amp, col, freq, bottomY)`
+- **`DrawUtils`**: `fillPoly`, `drawStrokePath`, `drawLineThick`, `fillPixelDisc`, `fillPixelDisc1px`, `fillPixelEllipse`, `drawDitherSeam`, `clipPoly`, `drawDashedPath`, `drawMountainRidge`
 
-### 5.2 `PixelFont` (`engine/kits/pixel-font.js`)
-| 메서드 | 시그니처 & 주요 옵션 |
-| --- | --- |
-| `GLYPHS` | `A-Z`, `0-9`, `@`(하트), `*`(별), `!`, `?`, `-`, `/`, `:`, `.`, `&`, `+`, `'`, ` `, `#` (5행 비트맵) |
-| `getGlyph` | `getGlyph(ch, customGlyphs)` |
-| `measureWidth` | `measureWidth(text, scale, charGap, customGlyphs, spaceWidth)` → 정수 폭(px) |
-| `drawGlyph` | `drawGlyph(ctx, glyphRows, x, y, scale, color, outlineColor)` |
-| `drawText` | `drawText(ctx, text, x, y, { scale, gap, spaceWidth, color, outlineColor, align, customGlyphs })` (`align`: `'left'\|'center'\|'right'`) |
+### 6.2 `PixelFont` (`engine/kits/pixel-font.js`)
+- `GLYPHS`: Full `A–Z`, `0–9`, `@` (heart), `*` (star), `!`, `?`, `-`, `/`, `:`, `.`, `&`, `+`, `'`, ` `, `#`
+- `measureWidth(text, scale, charGap, customGlyphs, spaceWidth)`
+- `drawGlyph(ctx, glyphRows, x, y, scale, color, outlineColor)`
+- `drawText(ctx, text, x, y, { scale, gap, spaceWidth, color, outlineColor, align, customGlyphs })`
 
-### 5.3 `SkyWaterKit` (`engine/kits/sky-water-kit.js`)
-| 메서드 | 시그니처 & 주요 옵션 |
-| --- | --- |
-| `drawSkyBands` | `drawSkyBands(ctx, width, bands, ditherSeams)` (`bands`: `[{ y, h, col }]`, `ditherSeams`: `[{ y, h, col, threshold?, x0?, w? }]`) |
-| `drawCelestialGlow` | `drawCelestialGlow(ctx, cx, cy, rings)` (`rings`: `[{ rx, ry, col, alpha? }]`) |
-| `drawStars` | `drawStars(ctx, x, y, w, h, count, seed, colors)` |
-| `drawClouds` | `drawClouds(ctx, clouds, palette)` (`clouds`: `[{ x, y, s? }]`, `palette`: `{ cloudShade, cloudMid, cloudBright }`) |
-| `drawWaterBody` | `drawWaterBody(ctx, bands, rippleOpts)` (`bands`: `[{ x?, y, w, h, col }]`, `rippleOpts`: `{ count, x0, width, y0, height, sparkleMinX, sparkleMaxX, sparkleCol, darkCol, lightCol, seedA, seedB }`) |
-| `drawWaterReflection` | `drawWaterReflection(ctx, x, y, w, h, col, alpha, seed)` |
-| `drawWaterfrontEmbankment` | `drawWaterfrontEmbankment(ctx, x, y, w, layers)` (`layers`: `[{ h, col, dashCol?, dashStep?, dashW?, dashH? }]`) |
+### 6.3 `SkyWaterKit` (`engine/kits/sky-water-kit.js`)
+- `drawSkyBands(ctx, width, bands, ditherSeams)`
+- `drawCelestialGlow(ctx, cx, cy, rings)`
+- `drawStars(ctx, x, y, w, h, count, seed, colors)`
+- `drawClouds(ctx, clouds, palette)`
+- `drawWaterBody(ctx, bands, rippleOpts)`
+- `drawWaterReflection(ctx, x, y, w, h, col, alpha, seed)`
+- `drawWaterfrontEmbankment(ctx, x, y, w, layers)`
 
-### 5.4 `TerrainKit` (`engine/kits/terrain-kit.js`)
-| 메서드 | 시그니처 & 주요 옵션 |
-| --- | --- |
-| `drawMountainLayers` | `drawMountainLayers(ctx, layers)` (`[{ x0, x1, baseY, amp, col, freq, bottomY }]`) |
-| `drawGraniteCliff` | `drawGraniteCliff(ctx, x, y, w, h, palette)` (`{ outline, cliffDark, cliffMid, cliffLight, moss }`) |
-| `drawRetainingWall` | `drawRetainingWall(ctx, topPts, depth, opts)` (`{ outline, wallCol, shadeCol, splitIndex, jointCol, jointStep, capCol }`) |
-| `drawPavedPlaza` | `drawPavedPlaza(ctx, polygon, opts)` (`{ baseCol, outlineCol, outlineWidth, tileB, tileC, stepX, stepY, style: 'isometric'\|'orthogonal'\|'cobble'\|'none', gridCol, gridStep, onClipped }`) |
-| `drawParapetStairs` | `drawParapetStairs(ctx, x1, y1, x2, y2, width, count, palette)` |
-| `drawRoadPath` | `drawRoadPath(ctx, pts, opts)` (`{ outline, outlineWidth, curbWidth, curbCol, asphaltWidth, asphaltCol, innerWidth, innerCol, centerDashCol, dashLen, gapLen }`) |
-| `drawRailing` | `drawRailing(ctx, x1, y1, x2, y2, opts)` (`{ outline, curbCol, railCol, postCol, postStep, height, withOrnaments, ornamentColors }`) |
-| `drawFortressWall` | `drawFortressWall(ctx, pts, palette)` |
-| `scatterGroundDetails` | `scatterGroundDetails(ctx, bounds, count, opts, regionMask)` (`bounds`: `{ x, y, w, h }`, `opts`: `{ seed, blockedTags, guardFn, boulderEvery, ... }`) |
+### 6.4 `TerrainKit` (`engine/kits/terrain-kit.js`)
+- `drawMountainLayers(ctx, layers)`
+- `drawGraniteCliff(ctx, x, y, w, h, palette)`
+- `drawRetainingWall(ctx, topPts, depth, opts)`
+- `drawPavedPlaza(ctx, polygon, opts)` (`style`: `'isometric'|'orthogonal'|'cobble'|'none'`)
+- `drawParapetStairs(ctx, x1, y1, x2, y2, width, count, palette)`
+- `drawRoadPath(ctx, pts, opts)`
+- `drawRailing(ctx, x1, y1, x2, y2, opts)`
+- `drawFortressWall(ctx, pts, palette)`
+- `scatterGroundDetails(ctx, bounds, count, opts, regionMask)`
 
-### 5.5 `ArchKit` (`engine/kits/arch-kit.js`)
-| 메서드 | 시그니처 & 주요 옵션 |
-| --- | --- |
-| `drawDistantSkyline` | `drawDistantSkyline(ctx, { x0, x1, step, baseY, minH, maxH, seed, shadeCol, litCol, windowCol, windowProb })` |
-| `drawCommercialBuilding` | `drawCommercialBuilding(ctx, { x, baseY, w, h, wall, shade, roof, outline, rimCol, sign1, sign2, bladeSide, isGlass, rooftopBillboard, windowCol, glassCol, awningCols, doorCol })` |
-| `drawResidentialHouse` | `drawResidentialHouse(ctx, { x, baseY, w, h, wall, shade, roof, outline, style: 'flat'\|'gable'\|'rooftopLights'\|'mansard', windowWarm, windowCool, doorCol, rimCol })` |
-| `drawApartmentBlock` | `drawApartmentBlock(ctx, { x, y, w, h, col, shade, outline, isFront, windowWarm, windowCool, windowDark, rimCol, rooftopUnit })` |
-| `drawBridge` | `drawBridge(ctx, { x1, y1, x2, y2, w, piers, style: 'girder'\|'truss'\|'arch'\|'suspension', deckCol, shadowCol, highlightCol, trussCol, towerHeight })` |
-| `drawStreetStall` | `drawStreetStall(ctx, x, y, { w, h, outline, awningCol, stripeCol, counterGlow, counterBase })` |
-| `drawBench` | `drawBench(ctx, x, y, outlineOrOpts)` |
-| `drawStreetlampPost` | `drawStreetlampPost(ctx, x, y, { style: 'vintage'\|'modern'\|'stoneLantern', outline, lampGlow, postCol, armDir })` |
+### 6.5 `ArchKit` (`engine/kits/arch-kit.js`)
+- `drawDistantSkyline(ctx, { x0, x1, step, baseY, minH, maxH, seed, shadeCol, litCol, palettes, windowCol, windowProb })` — pass `palettes: [{ shade, lit }, ...]` for rich multi-tone atmospheric skylines
+- `drawCommercialBuilding(ctx, spec)` — supports `sign1`, `sign2`, `bladeSide`, `isGlass`, `rooftopBillboard`, `awningCols`
+- `drawResidentialHouse(ctx, spec)` — `style`: `'flat'|'gable'|'rooftopLights'|'mansard'`
+- `drawApartmentBlock(ctx, spec)`
+- `drawBridge(ctx, spec)` — `style`: `'girder'|'truss'|'arch'|'suspension'`
+- `drawStreetStall(ctx, x, y, opts)`
+- `drawBench(ctx, x, y, outline)`
+- `drawStreetlampPost(ctx, x, y, { style: 'vintage'|'modern'|'stoneLantern', outline, lampGlow, postCol, armDir })`
+- `MICRO_FONT` & `drawMicroText(ctx, text, x, y, color)`: compact 3×5 pixel font covering full `A–Z`, `0–9` for crisp storefront signage
 
-### 5.6 `FoliageKit` (`engine/kits/foliage-kit.js`)
-| 메서드 | 시그니처 & 주요 옵션 |
-| --- | --- |
-| `drawConifer` | `drawConifer(ctx, cx, cy, r, seed, palette)` |
-| `drawBroadleaf` | `drawBroadleaf(ctx, cx, cy, r, seed, palette, variant)` (`variant`: `'auto'\|'green'\|'olive'\|'autumn'\|'cherry'`) |
-| `drawPine` | `drawPine(ctx, cx, cy, r, seed, palette)` |
-| `drawPalm` | `drawPalm(ctx, cx, cy, r, seed, palette)` |
-| `drawRoadsideTree` | `drawRoadsideTree(ctx, cx, cy, r, opts)` (`{ outline, trunkCol, midCol, lightCol, withPit, seed }`) |
-| `scatterCluster` | `scatterCluster(ctx, rx, ry, rw, rh, count, opts, regionMask)` (`opts`: `{ speciesMix, minRadius, maxRadius, seed, densityScale, palette, blockedTags, guardFn }`) |
+### 6.6 `FoliageKit` (`engine/kits/foliage-kit.js`)
+- `drawConifer(ctx, cx, cy, r, seed, palette)` — jagged evergreen conifer
+- `drawCypress(ctx, cx, cy, r, seed, palette, variant)` — tall slender columnar cypress (`'green'|'olive'|'autumn'|'gold'`)
+- `drawMapleTree(ctx, cx, cy, r, seed, palette, variant)` — layered wide-crown maple (`'red'|'crimson'|'orange'|'green'`)
+- `drawGinkgoTree(ctx, cx, cy, r, seed, palette, variant)` — fan-crowned golden ginkgo (`'gold'|'amber'|'green'`)
+- `drawBroadleaf(ctx, cx, cy, r, seed, palette, variant)` — rounded 3-slab broadleaf (`'auto'|'green'|'olive'|'autumn'|'cherry'|'mapleRed'|'ginkgoYellow'`)
+- `drawPine(ctx, cx, cy, r, seed, palette)` — sculpted horizontal-bough pine
+- `drawPalm(ctx, cx, cy, r, seed, palette)` — arched coastal palm
+- `drawRoadsideTree(ctx, cx, cy, r, opts)` — sidewalk tree with optional tree pit
+- `scatterCluster(ctx, rx, ry, rw, rh, count, opts, regionMask)` — Y-sorted species mix filtered against `RegionMask`
 
-### 5.7 `EffectsKit` (`engine/effects-kit.js` — Strict Zero-GC)
-`cfg.effects`에 선언하면 `Game.init()`이 `EffectsKit.prepare(cfg.effects)`를 1회 실행하고 매 프레임 `renderBehind` / `renderAbove`를 자동 호출한다. 개별 메서드 직접 호출도 가능하다.
+### 6.7 `EffectsKit` (`engine/effects-kit.js` — Strict Zero-GC)
+Declared under `cfg.effects`, compiled once via `EffectsKit.prepare(cfg.effects)`, and invoked automatically every frame (`renderBehind` / `renderAbove`):
 
-| `cfg.effects` 키 / 메서드 | 지원 옵션 및 기능 |
-| --- | --- |
-| `trafficLanes` / `renderTrafficLanes` | `[{ ax, ay, bx, by, count, speed, col, w?, h? }]` 직선 원경 차량 불빛 |
-| `pathVehicles` / `renderPathVehicles` | `[{ points, style: 'bus'\|'shuttle'\|'car'\|'tram', count, duration\|speed, reverse, stopWindow: [s0, s1], stopAt, color, colorSecondary, colors }]` |
-| `crowdStreams` / `renderCrowdStreams` | `[{ axis: 'x'\|'y', count, minX, maxX, baseY, spreadY, minY, maxY, xPositions, scale: 'mini'\|'small'\|'medium', layer: 'behind'\|'above', coats, staticPoints }]` |
-| `watercraft` / `renderWatercraft` | `[{ type: 'yacht'\|'sailboat'\|'gondola'\|'ferry'\|'cyclist', x, y, minX, maxX, speed, dir, col, sailCol, accentCol }]` |
-| `flickerLights` / `renderFlickerLights` | `[{ x, y, w, h, innerW, innerH, col, innerCol, baseAlpha, amp, speed, phase }]` |
-| `beacons` / `renderBlinkingBeacons` | `[{ x, y, speed, phase, threshold, glowSize, coreSize, glowCol, coreCol, glowAlpha }]` |
-| `mediaFacades` / `renderMediaFacades` | `[{ cx, topY, baseY, topHalfW, bottomHalfW, bandStep, bandH, speed, waveSpeed, crownGlow, reflectionY, reflectionW }]` (`HUE_LUT_64` 순환) |
-| `fireworks` / `renderFireworks` | `[{ cx, cy, launchY, offset, period, col, mid, inner, maxR, glowCol, reflectionY }]` |
-| `wordFireworks` / `renderWordFireworks` | `{ cx, cy, launchY, duration, scale, charGap, lineStep, spaceWidth, shows: [{ lines, main, edge, hi, halo }] }` (`PixelFont` 연동) |
-| `plane` / `renderDistantPlane` | `{ x, y, speed, dir, bodyCol, trailCol, trailAlpha, strobeCol }` |
-| `driftingSprites` / `renderDriftingSprite` | `[{ spriteKey, minX, maxX, baseY, speedX, speedY, ampY, phase, layer: 'behind'\|'above' }]` |
-| `weather` / `renderWeather` | `{ type: 'none'\|'rain'\|'snow'\|'petals'\|'mist'\|'fireflies', count, speed, wind, color, colors, alpha, minX, maxX, minY, maxY }` |
+| `cfg.effects` Key / Method | Options & Capabilities |
+| :--- | :--- |
+| `trafficLanes` / `renderTrafficLanes` | Linear distant headlight/taillight streams (`ax, ay, bx, by, count, speed, col, w, h`) |
+| `pathVehicles` / `renderPathVehicles` | Curved polyline vehicles (`style: 'bus'|'shuttle'|'car'|'tram'`, `compact: true` for crisp 32×18px buses, `badgeLetter`, `badgeBg`, `roofPodColor`, `plateColor`, `stopWindow`, `stopAt`, `reverse`, `useSegmentSampling`) |
+| `crowdStreams` / `renderCrowdStreams` | Animated miniature/medium pedestrian streams along X/Y corridors (`axis`, `count`, `scale`, `layer`, `coats`, `staticPoints`) |
+| `watercraft` / `renderWatercraft` | Animated water & riverside vessels (`type: 'yacht'|'sailboat'|'gondola'|'ferry'|'duckBoat'|'kayak'|'paddleboard'|'windsurf'|'jetSki'|'cyclist'`) |
+| `flickerLights` / `renderFlickerLights` | Softly pulsing streetlamps, shop glows & lanterns |
+| `beacons` / `renderBlinkingBeacons` | Pulsing tower/spire/ATC aviation warning lights |
+| `mediaFacades` / `renderMediaFacades` | `HUE_LUT_64` animated skyscraper light facades + water reflections |
+| `fireworks` / `renderFireworks` | Multi-burst sky fireworks with water reflections |
+| `wordFireworks` / `renderWordFireworks` | `PixelFont` multi-line animated sky text fireworks |
+| `plane` / `renderDistantPlane` | High-altitude cruising airliner (powered by `drawDetailedAirliner`) |
+| `drawDetailedAirliner` | Reusable Zero-GC procedural commercial jet (`ctx, cx, cy, facing, pitchRad, tailCol, stripeCol, showGear, strobeOn, showHeadlight`) — ideal for airport takeoffs, landings, and sky traffic |
+| `driftingSprites` / `renderDriftingSprite` | Slowly drifting cached offscreen sprites (hot-air balloons, blimps; `layer: 'behind'|'above'`) |
+| `weather` / `renderWeather` | Zero-GC particle overlays (`'none'|'rain'|'snow'|'petals'|'mist'|'fireflies'`) |

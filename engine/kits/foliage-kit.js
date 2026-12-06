@@ -12,10 +12,12 @@
   const DEFAULT_BLOCKED_TAGS = ['water', 'road', 'plaza', 'building'];
 
   const BROADLEAF_VARIANTS = {
-    green:  { outline: '#142414', dark: '#1e331b', mid: '#354f27', light: '#567334', rim: '#859c4c' },
-    olive:  { outline: '#142414', dark: '#1e331b', mid: '#495e2d', light: '#6c823b', rim: '#859c4c' },
-    autumn: { outline: '#291a12', dark: '#5c3c24', mid: '#8c5c30', light: '#bd873e', rim: '#deb05b' },
-    cherry: { outline: '#3d1e2b', dark: '#783c52', mid: '#c97493', light: '#f0a8c0', rim: '#ffe0ec' }
+    green:        { outline: '#142414', dark: '#1e331b', mid: '#354f27', light: '#567334', rim: '#859c4c' },
+    olive:        { outline: '#142414', dark: '#1e331b', mid: '#495e2d', light: '#6c823b', rim: '#859c4c' },
+    autumn:       { outline: '#291a12', dark: '#5c3c24', mid: '#8c5c30', light: '#bd873e', rim: '#deb05b' },
+    mapleRed:     { outline: '#2b1310', dark: '#6e231c', mid: '#b53b2d', light: '#de5b43', rim: '#f79972' },
+    ginkgoYellow: { outline: '#2b2010', dark: '#78571c', mid: '#bd8e2a', light: '#e8bd46', rim: '#ffe484' },
+    cherry:       { outline: '#3d1e2b', dark: '#783c52', mid: '#c97493', light: '#f0a8c0', rim: '#ffe0ec' }
   };
 
   function resolveBroadleafVariant(variant, seed) {
@@ -92,6 +94,160 @@
       ctx.fillRect(ix - 1, topY - 2, 2, 3);
     },
 
+    drawCypress(ctx, cx, cy, r, seed, palette, variant) {
+      if (!ctx) return;
+      const p = palette || {};
+      const vCols = (variant && variant !== 'auto' && BROADLEAF_VARIANTS[variant]) ? BROADLEAF_VARIANTS[variant] : null;
+      const outline = p.outline || '#1e1916';
+      const forestOutline = vCols ? vCols.outline : (p.forestOutline || '#142414');
+      const trunkCol = p.trunk || '#5c3c28';
+      const darkCol = vCols ? vCols.dark : (p.pineDark || '#1b3019');
+      const midCol = vCols ? vCols.mid : (((Math.abs(Math.round(seed || 0)) & 1) === 0) ? '#2f522b' : '#3d6330');
+      const lightCol = vCols ? vCols.light : '#6e8f42';
+
+      const ix = Math.round(cx);
+      const iy = Math.round(cy);
+      const rad = Math.max(5, Math.round(r || 10));
+      const h = Math.round(rad * 2.35);
+      const halfW = Math.max(3, Math.round(rad * 0.48));
+      const topY = iy - Math.round(h * 0.80);
+
+      // Soft ground shadow
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = '#0c140c';
+      ctx.fillRect(ix - halfW, iy + 3, halfW * 2 + 1, 3);
+      ctx.globalAlpha = 1;
+
+      // Slender upright trunk
+      ctx.fillStyle = outline;
+      ctx.fillRect(ix - 1, iy, 3, 5);
+      ctx.fillStyle = trunkCol;
+      ctx.fillRect(ix, iy, 1, 4);
+
+      // Tall columnar tapered cypress/poplar silhouette
+      for (let row = 0; row < h - 4; row += 2) {
+        const t = row / Math.max(1, h - 4);
+        const taper = t < 0.25 ? (0.35 + (t / 0.25) * 0.65) : (t > 0.82 ? (1 - (t - 0.82) / 0.18 * 0.45) : 1);
+        const span = Math.max(1, Math.round(halfW * taper));
+        const ry = topY + row;
+        ctx.fillStyle = forestOutline;
+        ctx.fillRect(ix - span - 1, ry, span * 2 + 2, 2);
+        ctx.fillStyle = darkCol;
+        ctx.fillRect(ix, ry, span, 2);
+        ctx.fillStyle = midCol;
+        ctx.fillRect(ix - span, ry, span + 1, 2);
+        if (span >= 2) {
+          ctx.fillStyle = lightCol;
+          ctx.fillRect(ix - span, ry, Math.max(1, Math.floor(span * 0.5)), 2);
+        }
+      }
+      ctx.fillStyle = forestOutline;
+      ctx.fillRect(ix - 1, topY - 2, 2, 3);
+    },
+
+    // Spreading Japanese/Korean Maple with Y-forked trunk & wide layered jagged foliage tiers
+    drawMapleTree(ctx, cx, cy, r, seed, palette, variant) {
+      if (!ctx) return;
+      const p = palette || {};
+      const vCols = resolveBroadleafVariant(variant || 'mapleRed', seed);
+      const outline = p.outline || '#1e1916';
+      const trunkCol = p.trunk || '#5c3c28';
+      const lean = ((Math.abs(Math.round(seed || 0)) & 1) === 0) ? 1 : -1;
+      const ix = Math.round(cx);
+      const iy = Math.round(cy);
+      const rad = Math.max(7, Math.round(r || 13));
+
+      // Ground shadow
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = '#0c140c';
+      ctx.fillRect(ix - Math.floor(rad * 0.9), iy + Math.floor(rad * 0.45), Math.floor(rad * 1.8), 4);
+      ctx.globalAlpha = 1;
+
+      // Y-forked spreading trunk
+      ctx.fillStyle = outline;
+      ctx.fillRect(ix - 2, iy - 1, 4, Math.floor(rad * 0.55) + 3);
+      ctx.fillRect(ix - 5, iy - 4, 4, 4);
+      ctx.fillRect(ix + 1, iy - 4, 4, 4);
+      ctx.fillStyle = trunkCol;
+      ctx.fillRect(ix - 1, iy, 2, Math.floor(rad * 0.55) + 1);
+      ctx.fillRect(ix - 4, iy - 3, 2, 3);
+      ctx.fillRect(ix + 2, iy - 3, 2, 3);
+
+      // 3 wide asymmetric spreading maple foliage bough shelves
+      const shelves = [
+        { ox: -Math.floor(rad * 0.42) * lean, oy: -2,                       w: Math.floor(rad * 1.15), h: 6 },
+        { ox:  Math.floor(rad * 0.36) * lean, oy: -Math.floor(rad * 0.34),  w: Math.floor(rad * 1.25), h: 6 },
+        { ox: -Math.floor(rad * 0.08) * lean, oy: -Math.floor(rad * 0.68),  w: Math.floor(rad * 1.05), h: 5 }
+      ];
+      for (let i = 0; i < shelves.length; i++) {
+        const s = shelves[i];
+        const sx = ix + s.ox - Math.floor(s.w * 0.5);
+        const sy = iy + s.oy - Math.floor(s.h * 0.5);
+        ctx.fillStyle = vCols.outline;
+        ctx.fillRect(sx - 1, sy, s.w + 2, s.h + 1);
+        ctx.fillRect(sx + 2, sy - 1, Math.max(2, s.w - 4), s.h + 2);
+        ctx.fillStyle = vCols.dark;
+        ctx.fillRect(sx, sy + 2, s.w, s.h - 1);
+        ctx.fillStyle = vCols.mid;
+        ctx.fillRect(sx + 1, sy, Math.max(2, s.w - 2), s.h - 2);
+        ctx.fillStyle = vCols.light;
+        ctx.fillRect(sx + 2, sy, Math.max(3, Math.floor(s.w * 0.55)), 2);
+        ctx.fillStyle = vCols.rim;
+        ctx.fillRect(sx + 3, sy, Math.max(2, Math.floor(s.w * 0.28)), 1);
+      }
+    },
+
+    // Tall flame/teardrop Ginkgo / Birch silhouette tapering gracefully to a feathered crown
+    drawGinkgoTree(ctx, cx, cy, r, seed, palette, variant) {
+      if (!ctx) return;
+      const p = palette || {};
+      const vCols = resolveBroadleafVariant(variant || 'ginkgoYellow', seed);
+      const outline = p.outline || '#1e1916';
+      const trunkCol = p.trunk || '#5c3c28';
+      const ix = Math.round(cx);
+      const iy = Math.round(cy);
+      const rad = Math.max(6, Math.round(r || 13));
+      const canopyH = Math.round(rad * 1.85);
+      const topY = iy - canopyH + 3;
+
+      // Ground shadow
+      ctx.globalAlpha = 0.26;
+      ctx.fillStyle = '#0c140c';
+      ctx.fillRect(ix - Math.floor(rad * 0.6), iy + Math.floor(rad * 0.45), Math.floor(rad * 1.2), 3);
+      ctx.globalAlpha = 1;
+
+      // Straight slender trunk
+      ctx.fillStyle = outline;
+      ctx.fillRect(ix - 2, iy, 4, Math.floor(rad * 0.55) + 2);
+      ctx.fillStyle = trunkCol;
+      ctx.fillRect(ix - 1, iy, 2, Math.floor(rad * 0.55) + 1);
+
+      // Tapered feathery flame/teardrop crown
+      for (let row = 0; row < canopyH; row += 2) {
+        const t = row / Math.max(1, canopyH);
+        const bulge = Math.sin(Math.pow(t, 0.72) * Math.PI);
+        const notch = ((row >> 1) % 3 === 0) ? 1 : 0;
+        const halfW = Math.max(1, Math.round(rad * 0.72 * bulge) + notch);
+        const ry = topY + row;
+        ctx.fillStyle = vCols.outline;
+        ctx.fillRect(ix - halfW - 1, ry, halfW * 2 + 2, 2);
+        ctx.fillStyle = vCols.dark;
+        ctx.fillRect(ix, ry, halfW, 2);
+        ctx.fillStyle = vCols.mid;
+        ctx.fillRect(ix - halfW, ry, halfW + 1, 2);
+        if (halfW >= 3) {
+          ctx.fillStyle = vCols.light;
+          ctx.fillRect(ix - halfW, ry, Math.max(2, Math.floor(halfW * 0.65)), 2);
+          if (t < 0.55) {
+            ctx.fillStyle = vCols.rim;
+            ctx.fillRect(ix - halfW + 1, ry, Math.max(1, Math.floor(halfW * 0.3)), 1);
+          }
+        }
+      }
+      ctx.fillStyle = vCols.outline;
+      ctx.fillRect(ix - 1, topY - 2, 2, 2);
+    },
+
     drawBroadleaf(ctx, cx, cy, r, seed, palette, variant) {
       if (!ctx) return;
       const p = palette || {};
@@ -102,7 +258,9 @@
       const trunkLight = p.trunkLight || '#855c3e';
       const canopyOutline = (variant === 'cherry')
         ? (p.cherryOutline || vCols.outline)
-        : (p.forestOutline || vCols.outline);
+        : (variant === 'mapleRed' || variant === 'ginkgoYellow' || variant === 'autumn')
+          ? vCols.outline
+          : (p.forestOutline || vCols.outline);
       const darkCol = (variant && variant !== 'auto') ? vCols.dark : (p.broadleafDark || vCols.dark);
       const midCol = (variant && variant !== 'auto') ? vCols.mid : (p.broadleafMid || vCols.mid);
       const lightCol = (variant && variant !== 'auto') ? vCols.light : (p.broadleafLight || vCols.light);

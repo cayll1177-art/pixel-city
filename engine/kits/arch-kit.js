@@ -26,13 +26,16 @@
     N: ['111', '101', '101', '101', '101'],
     O: ['111', '101', '101', '101', '111'],
     P: ['111', '101', '111', '100', '100'],
+    Q: ['111', '101', '101', '111', '001'],
     R: ['110', '101', '110', '101', '101'],
     S: ['111', '100', '111', '001', '111'],
     T: ['111', '010', '010', '010', '010'],
     U: ['101', '101', '101', '101', '111'],
     V: ['101', '101', '101', '101', '010'],
     W: ['101', '101', '101', '111', '101'],
+    X: ['101', '101', '010', '101', '101'],
     Y: ['101', '101', '010', '010', '010'],
+    Z: ['111', '001', '010', '100', '111'],
     '2': ['111', '001', '111', '100', '111'],
     '4': ['101', '101', '111', '001', '001'],
     '-': ['000', '000', '111', '000', '000'],
@@ -104,6 +107,7 @@
       const shadeCol = o.shadeCol || '#8b9188';
       const litCol = o.litCol || '#aeb3a6';
       const rimCol = o.rimCol || '#c9ccbe';
+      const palettes = (o.palettes && o.palettes.length > 0) ? o.palettes : null;
       const windowCol = o.windowCol || '#f2d99b';
       const coolWinCol = o.coolWinCol || '#9ec2c0';
       const windowProb = typeof o.windowProb === 'number' ? o.windowProb : 0.56;
@@ -114,12 +118,25 @@
         const w = Math.max(5, step - 2 + (Math.abs(x) % Math.max(2, Math.floor(step * 0.65))));
         const y = baseY - h;
 
+        let bShade = shadeCol;
+        let bLit = litCol;
+        let bRim = rimCol;
+        if (palettes) {
+          const pIdx = Math.floor(MathUtils.hash2D(x * 13 + 7, seed + 31) * palettes.length) % palettes.length;
+          const bp = palettes[pIdx];
+          if (bp) {
+            bShade = bp.shade || shadeCol;
+            bLit = bp.lit || litCol;
+            bRim = bp.rim || rimCol;
+          }
+        }
+
         // Shaded full volume + sunlit left face + crisp 1px rim highlight
-        ctx.fillStyle = shadeCol;
+        ctx.fillStyle = bShade;
         ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = litCol;
+        ctx.fillStyle = bLit;
         ctx.fillRect(x, y, Math.max(2, w - 2), h);
-        ctx.fillStyle = rimCol;
+        ctx.fillStyle = bRim;
         ctx.fillRect(x, y, 1, h);
         ctx.fillRect(x, y, Math.max(2, w - 2), 1);
 
@@ -127,21 +144,21 @@
         const crownRoll = MathUtils.hash2D(x * 11, seed + 5);
         if (h > 22 && w >= 6) {
           if (crownRoll > 0.65) {
-            ctx.fillStyle = shadeCol;
+            ctx.fillStyle = bShade;
             ctx.fillRect(x + 1, y - 3, Math.max(3, w - 3), 3);
-            ctx.fillStyle = litCol;
+            ctx.fillStyle = bLit;
             ctx.fillRect(x + 1, y - 3, Math.max(2, w - 4), 3);
-            ctx.fillStyle = rimCol;
+            ctx.fillStyle = bRim;
             ctx.fillRect(x + Math.floor(w * 0.5), y - 7, 1, 4);
           } else if (crownRoll > 0.35) {
-            ctx.fillStyle = shadeCol;
+            ctx.fillStyle = bShade;
             ctx.fillRect(x + 1, y - 2, Math.max(2, w - 3), 2);
           }
         }
 
         // Subtle horizontal floor bands & clustered warm/cool sunlit windows
         for (let wy = y + 3; wy < baseY - 3; wy += 4) {
-          ctx.fillStyle = shadeCol;
+          ctx.fillStyle = bShade;
           ctx.globalAlpha = 0.38;
           ctx.fillRect(x + 1, wy + 2, Math.max(2, w - 3), 1);
           ctx.globalAlpha = 1;
@@ -1086,7 +1103,7 @@
         ctx.fillStyle = '#140e0a';
         ctx.fillRect(ix - 3, iy + 3, 10, 3);
         ctx.globalAlpha = 1;
-        // Joseon granite stone lantern (석등) with pagoda cap & warm paper core
+        // Traditional granite stone lantern with pagoda cap & warm paper core
         ctx.fillStyle = outline;
         ctx.fillRect(ix - 4, iy - 12, 9, 16);
         ctx.fillRect(ix - 5, iy - 10, 11, 4);

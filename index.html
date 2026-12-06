@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pixel City</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Pixel City — Interactive 16-Bit World Cities</title>
+  <meta name="description" content="Explore iconic world cities rendered in living 16-bit procedural pixel art — starting with Seoul at golden sunset.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pixel City — Interactive 16-Bit World Cities">
+  <meta property="og:description" content="Explore living 16-bit procedural pixel art cities in your browser, starting with a panoramic golden-hour Seoul.">
+  <meta property="og:image" content="assets/pixel-city-seoul.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
 </head>
 <body>
   <div id="game-shell" class="game-shell">
@@ -15,15 +22,10 @@
           <span class="hud-brand-mark" aria-hidden="true"></span>
           <select id="hud-city-select" class="hud-city-select" aria-label="Select city"></select>
         </div>
-        <div class="hud-panel zone-panel">
-          <span class="hud-dot" aria-hidden="true"></span>
-          <span id="hud-zone-name">Loading...</span>
-        </div>
       </div>
 
       <div class="hud-top-right">
         <button id="btn-guide" class="pixel-btn hud-hideable" type="button" title="Show or hide controls guide">GUIDE</button>
-        <button id="btn-mute" class="pixel-btn hud-hideable" type="button" title="Toggle sound (M)">SOUND</button>
         <button id="btn-hide-ui" class="pixel-btn btn-hide-ui" type="button" title="Hide or show HUD (H)">HIDE</button>
       </div>
     </header>
@@ -40,8 +42,6 @@
           <span class="hint-item"><kbd>SHIFT</kbd> Run</span>
           <span class="hint-sep">|</span>
           <span class="hint-item"><kbd>SPACE</kbd>/<kbd>E</kbd> Explore</span>
-          <span class="hint-sep">|</span>
-          <span class="hint-item"><kbd>M</kbd> Sound</span>
           <span class="hint-sep">|</span>
           <span class="hint-item"><kbd>H</kbd> Hide UI</span>
         </div>
@@ -77,20 +77,20 @@
   </div>
 
   <!-- City-Agnostic PixelCity Engine -->
-  <script src="engine/core.js"></script>
-  <script src="engine/draw-utils.js"></script>
-  <script src="engine/composer.js"></script>
-  <script src="engine/kits/pixel-font.js"></script>
-  <script src="engine/kits/sky-water-kit.js"></script>
-  <script src="engine/kits/terrain-kit.js"></script>
-  <script src="engine/kits/arch-kit.js"></script>
-  <script src="engine/kits/foliage-kit.js"></script>
-  <script src="engine/effects-kit.js"></script>
-  <script src="engine/world.js"></script>
-  <script src="engine/entities.js"></script>
-  <script src="engine/renderer.js"></script>
+  <script src="engine/core.js?v=1.0.0"></script>
+  <script src="engine/draw-utils.js?v=1.0.0"></script>
+  <script src="engine/composer.js?v=1.0.0"></script>
+  <script src="engine/kits/pixel-font.js?v=1.0.0"></script>
+  <script src="engine/kits/sky-water-kit.js?v=1.0.0"></script>
+  <script src="engine/kits/terrain-kit.js?v=1.0.0"></script>
+  <script src="engine/kits/arch-kit.js?v=1.0.0"></script>
+  <script src="engine/kits/foliage-kit.js?v=1.0.0"></script>
+  <script src="engine/effects-kit.js?v=1.0.0"></script>
+  <script src="engine/world.js?v=1.0.0"></script>
+  <script src="engine/entities.js?v=1.0.0"></script>
+  <script src="engine/renderer.js?v=1.0.0"></script>
 
   <!-- Lightweight World Catalog (City World Packs Loaded Lazily On Demand) -->
-  <script src="worlds/manifest.js"></script>
+  <script src="worlds/manifest.js?v=1.0.0"></script>
 </body>
 </html>

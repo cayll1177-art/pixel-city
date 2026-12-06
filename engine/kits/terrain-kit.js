@@ -441,7 +441,7 @@
           const t = s / steps;
           const cx = Math.round(ax + (bx - ax) * t);
           const cy = Math.round(ay + (by - ay) * t);
-          // Sunlit Joseon parapet capstone & crenel embrasure (여장)
+          // Sunlit stone parapet capstone & crenel embrasure
           ctx.fillStyle = wallTop;
           ctx.fillRect(cx - 4, cy - 8, 8, 3);
           ctx.fillStyle = '#ebe0cc';

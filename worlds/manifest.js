@@ -16,10 +16,10 @@
       country: 'South Korea',
       title: 'Namsan & Seoul Panorama',
       scripts: [
-        'worlds/seoul/map-config.js',
-        'worlds/seoul/sprites.js',
-        'worlds/seoul/backdrop.js',
-        'worlds/seoul/effects.js'
+        'worlds/seoul/map-config.js?v=1.0.0',
+        'worlds/seoul/sprites.js?v=1.0.0',
+        'worlds/seoul/backdrop.js?v=1.0.0',
+        'worlds/seoul/effects.js?v=1.0.0'
       ]
     }
   ]);

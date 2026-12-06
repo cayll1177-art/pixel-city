@@ -1,42 +1,42 @@
-# Pixel City 리브랜딩 및 다중 도시 공통화 플랜 (Index)
+# Pixel City Rebranding & Multi-City Generalization Plan (Index)
 
-- **작성일**: 2026-12-06
-- **목적**: 기존 `Pixel RPG` 기반 단일 도시(서울/남산) 데모를 세계 각국의 주요 도시를 픽셀화해 확장할 수 있는 **`Pixel City`** 플랫폼으로 전환하기 위한 분석 및 실행 계획 수립
+- **Date**: 2026-12-06
+- **Objective**: Analyze and plan the transition from the single-city (`Seoul` / `Namsan`) `Pixel RPG` demo to the **`Pixel City`** platform capable of scaling to pixelated versions of major cities around the world.
 
 ---
 
-## 문서 구성
+## Document Structure
 
-| 번호 | 문서 | 설명 |
+| No. | Document | Description |
 | --- | --- | --- |
-| 00 | [00-index.md](./00-index.md) | 전체 개요, 문서 인덱스, 목표 및 핵심 요약 |
-| 01 | [01-rebrand-pixel-rpg-to-pixel-city.md](./01-rebrand-pixel-rpg-to-pixel-city.md) | `Pixel RPG` / `Namsan` 잔재 전수 조사 및 `Pixel City` 리네이밍 계획 |
-| 02 | [02-multi-city-generalization-audit.md](./02-multi-city-generalization-audit.md) | 다중 도시 확장 관점의 공통화 수준 진단 및 구조 개선안 |
-| 03 | [03-hud-toolbar-redesign.md](./03-hud-toolbar-redesign.md) | 메인 프레임 상단 HUD 버튼 재구성 및 사용자 중심 UI 정리 |
-| 04 | [04-implementation-roadmap.md](./04-implementation-roadmap.md) | 단계별 실행 로드맵, 체크포인트 및 신규 도시 추가 기준 |
+| 00 | [00-index.md](./00-index.md) | Overall overview, document index, objectives, and executive summary |
+| 01 | [01-rebrand-pixel-rpg-to-pixel-city.md](./01-rebrand-pixel-rpg-to-pixel-city.md) | Exhaustive audit of `Pixel RPG` / `Namsan` remnants and `Pixel City` renaming plan |
+| 02 | [02-multi-city-generalization-audit.md](./02-multi-city-generalization-audit.md) | Multi-city generalization maturity assessment and architectural improvement proposals |
+| 03 | [03-hud-toolbar-redesign.md](./03-hud-toolbar-redesign.md) | Main frame top HUD toolbar redesign and user-centric UI cleanup |
+| 04 | [04-implementation-roadmap.md](./04-implementation-roadmap.md) | Phased execution roadmap, checkpoints, and criteria for adding new cities |
 
 ---
 
-## 핵심 요약
+## Executive Summary
 
-1. **브랜드 및 네이밍 통일 (`Pixel RPG` → `Pixel City`)**
-   - 전역 네임스페이스 `window.PixelRPG`를 `window.PixelCity`로 일괄 전환합니다.
-   - `index.html`, `style.css`, `README.md`, `engine/*.js`, `worlds/seoul/*.js`에 남아 있는 `PixelRPG`, `Pixel RPG`, `Namsan` 하드코딩 문구와 에러 메시지를 정리합니다.
-2. **다중 도시 공통화 진단**
-   - `engine/`과 `worlds/<city>/` 분리 및 `registerWorld` / `boot` 플러그인 구조는 이미 좋은 출발점입니다.
-   - 다만 **엔진 내부의 서울 종속 잔재**(기본 존 이름 `'Namsan Mountain'`, `SpriteAtlas.cableCar`/`seoulDal`, `EntityPool`의 필수 `cableCars`/`ferries` 가정), **런타임 도시 전환 불가**, **전역 CSS 테마 하드코딩**, **공통 픽셀 드로잉 유틸의 `worlds/seoul/backdrop.js` 내 고립** 등 5가지 핵심 과제를 해결해야 합니다.
-3. **사용자 중심 상단 HUD 재구성**
-   - 개발자·프로그래밍 성격의 버튼 및 배지(`MAP IMG`, `RESET`, `Z:1x`, `DBG`, `ZOOM 1x`, `DEBUG ON`, `X:0000 Y:000`)를 메인 프레임 상단에서 제거합니다.
-   - 좌측에는 **도시 선택/표시(다중 도시 대응) + 현재 구역명**, 우측에는 **조작 안내(`GUIDE`) / 사운드(`SFX`) / UI 숨김(`HIDE`)** 등 순수 사용자 관점의 심플한 컨트롤만 남기고 디자인을 정돈합니다.
+1. **Brand & Naming Unification (`Pixel RPG` → `Pixel City`)**
+   - Migrate the global namespace `window.PixelRPG` to `window.PixelCity` across the codebase.
+   - Clean up hardcoded `PixelRPG`, `Pixel RPG`, and `Namsan` strings and error messages remaining in `index.html`, `style.css`, `README.md`, `engine/*.js`, and `worlds/seoul/*.js`.
+2. **Multi-City Generalization Audit**
+   - The separation between `engine/` and `worlds/<city>/` and the `registerWorld` / `boot` plugin pattern already provide a solid foundation.
+   - However, five core issues must be resolved: **Seoul-specific remnants inside the engine** (default zone name `'Namsan Mountain'`, `SpriteAtlas.cableCar`/`seoulDal`, and `EntityPool` assuming mandatory `cableCars`/`ferries`), **lack of runtime city switching**, **hardcoded global CSS theme**, and **common pixel drawing utilities isolated inside `worlds/seoul/backdrop.js`**.
+3. **User-Centric Top HUD Redesign**
+   - Remove developer/debugging buttons and badges (`MAP IMG`, `RESET`, `Z:1x`, `DBG`, `ZOOM 1x`, `DEBUG ON`, `X:0000 Y:000`) from the top of the main frame.
+   - Retain only clean, user-facing controls: **city selector/display (multi-city ready) + current zone name** on the left, and **controls guide (`GUIDE`) / audio (`SFX`) / UI toggle (`HIDE`)** on the right, with refined visual alignment.
 
 ---
 
-## 작업 상태
+## Task Status
 
-- [x] 코드베이스 전수 조사 및 공통화 수준 진단
-- [x] 플랜 문서셋 및 `docs/agent/` 가이드 문서 작성
-- [x] 메인 프레임 상단 HUD 버튼 재구성 및 디자인 정리 (선행 반영)
-- [x] `PixelRPG` → `PixelCity` 전역 리네이밍 적용
-- [x] 엔진 서울 종속성 제거 및 런타임 도시 전환(`switchWorld`) 구현
-- [x] 공통 드로잉 유틸(`engine/draw-utils.js`) 분리 및 서울 월드팩 연동
-- [ ] 두 번째 도시 시범 추가 검증 (추후 신규 도시 추가 시 진행)
+- [x] Full codebase audit and generalization maturity assessment
+- [x] Plan document set and `docs/agent/` guide documentation
+- [x] Main frame top HUD button redesign and visual cleanup (completed upfront)
+- [x] Global `PixelRPG` → `PixelCity` renaming
+- [x] Removal of Seoul dependencies from the engine and implementation of runtime city switching (`switchWorld`)
+- [x] Extraction of shared drawing utilities (`engine/draw-utils.js`) and integration with the Seoul world pack
+- [ ] Pilot validation with a second city (to be performed when adding the next city)

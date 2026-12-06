@@ -1,47 +1,47 @@
-# 05. 에이전트 도시 생성 플레이북 (Reference-to-City SOP)
+# 05. Agent City Generation Playbook (Reference-to-City SOP)
 
-본 문서는 사용자가 **"도시 레퍼런스 이미지를 첨부하고 해당 도시 제작을 요청"**했을 때, 에이전트가 어떤 입력 이미지에도 일관된 `Pixel City` 퀄리티를 산출하기 위해 따라야 할 표준 실행 규약이다(구현 단계에서 `docs/agent/city-generation-playbook.md`로 정식 편입).
-
----
-
-## 1. 레퍼런스 이미지 분석 프로토콜 (7-Point Extraction)
-
-코드 작성 전, 첨부된 레퍼런스 이미지를 읽고 아래 7가지 요소를 구조화된 명세로 먼저 도출한다.
-
-1. **공간 아키타입 판별**: 전망 파노라마형 / 수변·운하형 / 도심 교차로형 / 해안 경사형 / 역사 광장형 중 주 아키타입과 보조 아키타입 선택.
-2. **깊이 평면 분할 (Y-Band Mapping)**: `0..720` 수직 공간을 원경 하늘(`y0..y1`), 수평선/원경 도시(`y1..y2`), 중경 수계/지구(`y2..y3`), 근경 주 보행 무대(`y3..720`)로 수치화.
-3. **시그니처 랜드마크 식별 (최소 3~6개)**: 도시를 즉시 알아보게 하는 핵심 건축물·교량·조형물의 좌표 중심(`cx, cy`), 폭·높이(`w, h`), 고유 조형 특징(첨탑, 돔, 아치, 외장재, 시그니처 간판) 정의.
-4. **시간대·광원·팔레트 추출**:
-   - 주광원 방향(예: 좌상단 석양 역광, 야간 인공조명, 정오 직사광) 결정.
-   - `outline`(공통 짙은 외곽선 1색) + 하늘 4단 + 수계 4단 + 지형/석재 4단 + 식생 5단 + 건축 주조/보조/강조색 등 최소 32색 이상의 조화로운 16-bit 로파이 팔레트 구성.
-5. **보행 동선 및 상호작용 설계**:
-   - 플레이어가 레퍼런스 이미지 속 가장 매력적인 공간(전망 데크, 강변 산책로, 광장, 계단, 상점가)을 끊김 없이 걸어 다닐 수 있도록 `walkableZones`와 `landmarks`(6~15개 스토리 포인트) 설계.
-6. **지역 고유 생활상(Local Flavor) 추출**:
-   - 그 도시만의 탈것(예: 서울 남산 순환버스, 도쿄 야마노테선/택시, 베네치아 곤돌라, 런던 2층 버스, 리스본 노란 트램), 거리 소품(공중전화, 가로등 양식, 노점), NPC 의상·행동 정의.
-7. **금지 영역(`RegionMask`) 정의**: 수계, 차도, 절벽 등 식생이나 보행자가 절대 침범하면 안 되는 폴리곤 정의.
+This document establishes the standard operating protocol that agents must follow whenever a user **attaches a city reference image and requests a new city world**, ensuring consistent `Pixel City` quality regardless of input image (formally adopted into `docs/agent/city-generation-playbook.md` during implementation).
 
 ---
 
-## 2. `Pixel City` 16-Bit 아트 스타일 핵심 수칙 (Art Direction Rules)
+## 1. Reference Image Analysis Protocol (7-Point Extraction)
 
-어떠한 도시를 그리더라도 우리 프로젝트 고유의 통일된 컨셉을 유지하기 위한 필수 조형 규칙이다.
+Before writing any code, inspect the attached reference image and derive a structured specification covering all 7 points below:
 
-1. **안티앨리어싱·블러 금지**: 모든 캔버스는 `imageSmoothingEnabled = false`, CSS 필터/블러/그라데이션 객체(`createLinearGradient`) 대신 **계단식 픽셀 밴드 + Bayer 디더링 + 정수 좌표(`Math.round`)**만 사용한다.
-2. **박스형 단조로움(Boxy Rectangles) 금지**:
-   - 건물은 반드시 **정면(밝음/중간) + 측면(어두운 3/4 입체면) + 지붕/옥상 처마(Coping) + `1px` 외곽선(`palette.outline`)**을 갖춘다.
-   - 구름과 수목은 단순 원형이나 사각형 덩어리(Bubbly blobs) 대신 비대칭 다중 슬래브·계단식 픽셀 엣지로 표현한다.
-3. **접지감(Grounding) 확보**: 모든 건물, 소품(`props`), 수목, 차량, 캐릭터 하단에는 반투명 픽셀 접지 그림자 또는 기단(Plinth)/연석(Curb)을 두어 배경 위에 붕 떠 보이지 않게 한다.
-4. **보행 영역 가독성**: 플레이어가 이동 가능한 광장·산책로·계단은 주변 배경 숲이나 지붕보다 채도를 절제하고 명도 대비를 정돈하여 캐릭터(`16×24`)와 상호작용 말풍선(`!`)이 선명히 읽히게 한다.
+1. **Spatial Archetype Identification**: Select a primary (and optional secondary) archetype from Overlook Panorama / Waterfront & Canal / Urban Canyon & Crossing / Coastal & Terraced Cliff / Historic Plaza & Citadel.
+2. **Depth Plane Segmentation (Y-Band Mapping)**: Quantize the `0..720` vertical canvas into distant sky (`y0..y1`), horizon/distant cityscape (`y1..y2`), midground waterways/districts (`y2..y3`), and foreground primary walkable stage (`y3..720`).
+3. **Signature Landmark Identification (Minimum 3–6)**: Define center coordinates (`cx, cy`), dimensions (`w, h`), and signature architectural features (spires, domes, arches, cladding, iconic signs) for key structures, bridges, and monuments that make the city instantly recognizable.
+4. **Time-of-Day, Lighting & Palette Extraction**:
+   - Determine the primary light source direction (e.g., upper-left sunset backlight, artificial night lighting, midday direct sun).
+   - Build a cohesive 16-bit lo-fi palette of at least 32 colors: `outline` (1 shared dark outline) + 4-band sky + 4-band water + 4-band terrain/stone + 5-band foliage + primary/secondary/accent architecture colors.
+5. **Walkable Flow & Interaction Design**:
+   - Design `walkableZones` and `landmarks` (6–15 story points) so players can seamlessly stroll through the most compelling spaces in the reference image (observation decks, riverside promenades, plazas, stairs, shopping streets).
+6. **Local Flavor Extraction**:
+   - Define city-specific vehicles (e.g., Seoul Namsan loop bus, Tokyo Yamanote train/taxis, Venetian gondolas, London double-decker buses, Lisbon yellow trams), street props (phone booths, lamp styles, stalls), and NPC outfits/behaviors.
+7. **Forbidden Region Definition (`RegionMask`)**: Define polygons for waterways, roadways, cliffs, and other areas that foliage or pedestrians must never intrude upon.
 
 ---
 
-## 3. 최소 3회+ 반복 드로잉 실행 및 자가 비평(Self-Critique) 규칙
+## 2. `Pixel City` 16-Bit Art Direction Rules
 
-에이전트는 신규 도시 제작 요청 시 **절대로 1회 작성 후 작업을 종료하지 않으며**, 최소 다음 3회 이상의 드로잉·검증 사이클을 수행해야 한다.
+Mandatory visual rules that preserve our project's cohesive identity across every city:
 
-| 회차 | 필수 수행 작업 | 시각 검수 체크리스트 (통과 전 다음 회차 진행 금지) |
+1. **No Anti-Aliasing or Blur**: All canvases must enforce `imageSmoothingEnabled = false`. Never use CSS filters, blur, or canvas gradient objects (`createLinearGradient`); use **stepped pixel bands + Bayer dithering + integer coordinates (`Math.round`)** exclusively.
+2. **No Boxy Rectangles**:
+   - Every building must include a **front facade (lit/midtone) + 3/4 side plane (shaded) + roof/parapet coping + `1px` outline (`palette.outline`)**.
+   - Clouds and trees must use asymmetric multi-slab stepped pixel edges rather than simple circles or bubbly blobs.
+3. **Visual Grounding**: Place semi-transparent pixel cast shadows, plinths, or curbs beneath every building, prop (`props`), tree, vehicle, and character so nothing appears to float above the backdrop.
+4. **Walkable Zone Readability**: Keep walkable plazas, promenades, and stairs lower in saturation with clean value contrast against surrounding forests and roofs so `16×24` characters and interaction speech bubbles (`!`) stay clearly legible.
+
+---
+
+## 3. Minimum 3+ Iterative Drawing Cycles & Self-Critique Rules
+
+When fulfilling a new city creation request, an agent must **never finish after a single pass** and must execute at least the following three drawing and verification cycles:
+
+| Cycle | Required Work | Visual Inspection Checklist (Do Not Advance Until Passed) |
 | --- | --- | --- |
-| **1차 드로잉 (Pass 1)** | `map-config.js` 작성 + `Pass 1` (하늘, 수평선, 수계/지형 매스, 도로/광장, 랜드마크 실루엣, `RegionMask`) 구현 및 부팅 확인 | 1) 레퍼런스 대비 수평선·랜드마크 위치/크기 비율이 맞는가?<br>2) `spawn` 및 모든 `walkableZones` 간 이동이 막힘없이 연결되는가? |
-| **2차 드로잉 (Pass 2)** | `Pass 2` (랜드마크 세부 구조, 지구별 건축군, 교량/옹벽/계단, 수종별 숲 클러스터) + `sprites.js` 전경 소품 구현 | 1) 수면·차도 위 식생/소품 침범이 0건인가?<br>2) 건물들이 평면 박스가 아닌 3/4 입체감과 지붕 실루엣을 갖추었는가?<br>3) `foregroundProps`의 `yBase` 정렬로 플레이어가 건물 앞뒤를 자연스럽게 지나가는가? |
-| **3차 드로잉 (Pass 3)** | `Pass 3` (창문 점등 해시, 간판 `PixelFont`, 어닝/노점, 보도 타일 패턴/자갈/그림자, 빈 공간 밀도 보강) 구현 | 1) 화면 내 밀도가 현저히 떨어지는 빈 구역(Dead Zone)이 없는가?<br>2) 레퍼런스 이미지의 핵심 색감·분위기(석양, 야경 네온, 설경 등)가 재현되었는가? |
-| **4차 마감 (Pass 4 / 3+α)** | `effects.js` (Zero-GC 교통·인파·조명·수상·날씨 연출) + NPC 스폰·대화 완성 후 브라우저 렌더링 스크린샷 최종 대조 | 1) 프레임당 문자열/배열/클로저 할당이 0건인가?<br>2) 레퍼런스 이미지와 나란히 비교했을 때 해당 도시임이 한눈에 각인되는가? (미흡 시 Pass 2~3 추가 보강) |
+| **Pass 1 (Blocking)** | Author `map-config.js` + implement `Pass 1` (sky, horizon, water/terrain masses, roads/plazas, landmark silhouettes, `RegionMask`) and verify boot | 1) Do horizon height and landmark positions/proportions match the reference?<br>2) Are `spawn` and all `walkableZones` cleanly connected without dead-end snags? |
+| **Pass 2 (Structure)** | Implement `Pass 2` (detailed landmark structures, district building clusters, bridges/walls/stairs, species-specific forest clusters) + `sprites.js` foreground props | 1) Are there 0 foliage/prop intrusions over water or roadways?<br>2) Do buildings show 3/4 dimensionality and roofline silhouettes instead of flat boxes?<br>3) Does `yBase` sorting of `foregroundProps` let the player walk naturally in front of and behind structures? |
+| **Pass 3 (Micro-Details)** | Implement `Pass 3` (hashed lit windows, `PixelFont` signage, awnings/stalls, pavement tile patterns/gravel/shadows, dead-zone density fills) | 1) Are there any noticeably empty Dead Zones remaining on screen?<br>2) Does the scene capture the reference's core palette and atmosphere (sunset, neon night, snow, etc.)? |
+| **Pass 4 (Finish / 3+α)** | Complete `effects.js` (Zero-GC traffic, crowds, lighting, watercraft, weather) + NPC spawns/dialogues, then compare rendered browser screenshot against reference | 1) Are per-frame string/array/closure allocations strictly 0?<br>2) Placed side by side with the reference image, is the city immediately recognizable? (If not, iterate Passes 2–3 further) |

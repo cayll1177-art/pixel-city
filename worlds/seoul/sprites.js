@@ -69,7 +69,7 @@
       this.cableCar = canvas;
     },
 
-    // Iconic SEOUL MY SOUL Tethered Balloon (서울달) — 76x96 cached offscreen pixel sprite
+    // Iconic SEOUL MY SOUL Tethered Balloon (Seoul Dal) — 76x96 cached offscreen pixel sprite
     _buildSeoulDal() {
       const { canvas, ctx } = this.createOffscreen(76, 96);
       const DrawUtils = PixelCity.DrawUtils;
@@ -170,7 +170,7 @@
         ctx.fillStyle = '#e6d8c0';
         ctx.fillRect(20, 73, 64, 2);
 
-        // Grand center stone staircase with carved side cheek-stones (소맷돌)
+        // Grand center stone staircase with carved side cheek-stones
         ctx.fillStyle = p.outline;
         ctx.fillRect(38, 78, 28, 14);
         ctx.fillStyle = '#9e907e';
@@ -183,7 +183,7 @@
         ctx.fillStyle = '#c4b39b'; ctx.fillRect(42, 83, 20, 3);
         ctx.fillStyle = '#a3937e'; ctx.fillRect(42, 87, 20, 3);
 
-        // Warm lit interior pavilion chamber with hanging Korean lantern (청사초롱)
+        // Warm lit interior pavilion chamber with hanging Korean lantern (cheongsachorong)
         ctx.fillStyle = '#241711';
         ctx.fillRect(20, 48, 64, 26);
         ctx.fillStyle = '#472c1e';
@@ -220,7 +220,7 @@
           ctx.fillRect(px, 47, 4, 1);
         }
 
-        // Carved wooden balustrades (계자난간)
+        // Carved wooden balustrades (gyejanangan)
         const drawRailingSeg = (rx, rw) => {
           ctx.fillStyle = p.outline;
           ctx.fillRect(rx, 61, rw, 9);
@@ -234,7 +234,7 @@
         drawRailingSeg(20, 20);
         drawRailingSeg(64, 20);
 
-        // Ornate Dancheong eaves beam (공포) & golden inscribed signboard plaque (팔각정 현판)
+        // Ornate Dancheong eaves beam (gongpo) & golden inscribed signboard plaque
         ctx.fillStyle = p.outline;
         ctx.fillRect(14, 41, 76, 8);
         ctx.fillStyle = p.dancheongGreen;
@@ -256,7 +256,7 @@
         ctx.fillRect(51, 47, 3, 2);
         ctx.fillRect(56, 47, 2, 2);
 
-        // Sweeping 8-tier curved blue-slate Hanok tile roof (기와지붕)
+        // Sweeping 8-tier curved blue-slate Hanok tile roof (giwa)
         const tiers = [
           { y: 37, x: 4,  w: 96, h: 5, col: p.pavilionRoofDark },
           { y: 32, x: 9,  w: 86, h: 6, col: p.pavilionRoofMid },
@@ -279,7 +279,7 @@
           for (let tx = t.x + 4; tx < t.x + Math.floor(t.w * 0.48); tx += 4) ctx.fillRect(tx, t.y + 1, 1, 2);
         }
 
-        // Exposed white eaves rafter ends (서까래) & upturned corner finials
+        // Exposed white eaves rafter ends (seokkarae) & upturned corner finials
         ctx.fillStyle = '#e6d8c0';
         ctx.fillRect(5, 40, 94, 1);
         ctx.fillStyle = p.outline;
@@ -289,7 +289,7 @@
         ctx.fillRect(2, 35, 3, 2);
         ctx.fillRect(99, 35, 3, 2);
 
-        // Diagonal roof ridge tiles & gilded roof spire (절병통)
+        // Diagonal roof ridge tiles & gilded roof spire (jeolbyeongtong)
         ctx.fillStyle = p.pavilionRoofRim;
         ctx.fillRect(51, 8, 2, 32);
         ctx.fillStyle = '#c8dbe0';
@@ -474,7 +474,7 @@
         this.props.snackKiosk = canvas;
       }
 
-      // 4. Namsan Beacon Mounds — 봉수대 (126x68) with Joseon Granite Blocks & Glowing Embers
+      // 4. Namsan Beacon Mounds — Bongsudae (126x68) with Joseon Granite Blocks & Glowing Embers
       {
         const { canvas, ctx } = this.createOffscreen(126, 68);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.30)';
@@ -496,7 +496,7 @@
           ctx.fillRect(sx + 6, 50, 1, 8);
         }
 
-        // Five traditional stone signal-fire chimneys (연조) with glowing hearth embers
+        // Five traditional stone signal-fire chimneys (yeonjo) with glowing hearth embers
         for (let i = 0; i < 5; i++) {
           const cx = 18 + i * 20;
           ctx.fillStyle = p.outline;
@@ -557,7 +557,7 @@
         this.props.photoZone = canvas;
       }
 
-      // 6. Crimson Slow Postbox — 느린 우체통 (16x26)
+      // 6. Crimson Slow Postbox (16x26)
       {
         const { canvas, ctx } = this.createOffscreen(16, 26);
         ctx.fillStyle = p.outline;
@@ -761,7 +761,7 @@
         this.props.telescope = canvas;
       }
 
-      // 12. Namsan Mineral Spring — 약수터 (42x42)
+      // 12. Namsan Mineral Spring (42x42)
       {
         const { canvas, ctx } = this.createOffscreen(42, 42);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.28)';
@@ -798,7 +798,7 @@
         this.props.mineralSpring = canvas;
       }
 
-      // 13. Outdoor Forest Gym — 산스장 철봉·평행봉 (40x36)
+      // 13. Outdoor Forest Gym — Pull-up & Parallel Bars (40x36)
       {
         const { canvas, ctx } = this.createOffscreen(40, 36);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.22)';

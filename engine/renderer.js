@@ -394,7 +394,6 @@
       this.elCitySelect = document.getElementById('hud-city-select');
       this.elHints = document.getElementById('hud-hints');
       this.elBtnGuide = document.getElementById('btn-guide');
-      this.elBtnMute = document.getElementById('btn-mute');
       this.elBtnHideUI = document.getElementById('btn-hide-ui');
       this.elViewport = document.getElementById('game-shell');
 
@@ -448,11 +447,6 @@
         this._syncButtons();
       };
 
-      const handleMute = () => {
-        SoundEngine.toggleMute();
-        this._syncButtons();
-      };
-
       const handleHideUI = () => {
         this.uiHidden = !this.uiHidden;
         this.elViewport.classList.toggle('ui-hidden', this.uiHidden);
@@ -461,7 +455,6 @@
       };
 
       InputManager.onInteract = handleInteract;
-      InputManager.onMuteToggle = handleMute;
       InputManager.onHideUIToggle = handleHideUI;
 
       // Keep debug & pass/ref inspection strictly isolated behind ?dev=1 query parameter
@@ -499,9 +492,6 @@
 
       if (this.elBtnGuide) {
         this.elBtnGuide.addEventListener('click', () => { SoundEngine.unlock(); handleGuide(); });
-      }
-      if (this.elBtnMute) {
-        this.elBtnMute.addEventListener('click', () => { SoundEngine.unlock(); handleMute(); });
       }
       if (this.elBtnHideUI) {
         this.elBtnHideUI.addEventListener('click', () => { SoundEngine.unlock(); handleHideUI(); });
@@ -550,10 +540,6 @@
       if (this.elBtnGuide) {
         this.elBtnGuide.classList.toggle('is-active', this.guideVisible);
       }
-      if (this.elBtnMute) {
-        this.elBtnMute.textContent = SoundEngine.muted ? 'MUTE' : 'SOUND';
-        this.elBtnMute.classList.toggle('is-active', !SoundEngine.muted);
-      }
     },
 
     _findNearbyLandmark() {
@@ -575,11 +561,11 @@
     },
 
     _syncHUD() {
-      if (!EntityPool.player) return;
+      if (!this.elZone || !EntityPool.player) return;
       const zone = CollisionSystem.getZoneName(EntityPool.player.x, EntityPool.player.y);
       if (zone !== this._lastZoneText) {
         this._lastZoneText = zone;
-        if (this.elZone) this.elZone.textContent = zone;
+        this.elZone.textContent = zone;
       }
     },
 

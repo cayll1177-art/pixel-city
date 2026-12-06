@@ -1,24 +1,24 @@
-# UI / UX 가이드라인 (UI & UX Guidelines)
+# UI & UX Guidelines
 
-## 1. 사용자 중심 HUD 원칙
+## 1. User-Centered HUD Principles
 
-메인 프레임 상단 HUD는 **순수 사용자(탐험가/관람객)** 관점에서 필요한 정보와 액션만 간결하게 제공한다.
+The main frame top HUD must provide only concise information and actions needed from a **pure user (explorer/viewer)** perspective.
 
-- **허용 요소**:
-  - 좌측(위치 맥락): **도시 표시/선택기**(다중 도시 확장 대응) + **현재 구역명**
-  - 우측(사용자 액션): **조작 안내(`GUIDE`)**, **사운드 토글(`SFX` / `MUTE`)**, **UI 숨김(`HIDE` / `SHOW`)**
-- **노출 금지 요소 (개발자/프로그래밍 성격)**:
-  - `MAP IMG`, `RESET`, `DBG`, `Z:1x`, `ZOOM 1x`, `DEBUG ON`, `X:0000 Y:000` 등 디버깅·캘리브레이션·엔지니어링 축약 버튼 및 배지는 기본 UI에 배치하지 않는다.
-  - 개발용 좌표 확인이나 히트박스 시각화가 필요하더라도 일반 사용자 HUD에 노출하지 않고 별도 개발자 모드(예: URL 쿼리 `?dev=1`)로 격리한다.
+- **Allowed Elements**:
+  - Left (location context): **City indicator/selector** (supporting multi-city expansion) + **current zone name**
+  - Right (user actions): **Controls guide (`GUIDE`)**, **sound toggle (`SFX` / `MUTE`)**, **HUD visibility toggle (`HIDE` / `SHOW`)**
+- **Prohibited Elements (Developer / Engineering Controls)**:
+  - Never place debugging, calibration, or engineering shorthand buttons/badges such as `MAP IMG`, `RESET`, `DBG`, `Z:1x`, `ZOOM 1x`, `DEBUG ON`, or `X:0000 Y:000` in the default UI.
+  - Whenever coordinate inspection or hitbox visualization is needed for development, isolate it inside a dedicated developer mode (e.g., URL query `?dev=1`) rather than exposing it in the regular user HUD.
 
-## 2. 16-Bit 픽셀 디자인 시스템
+## 2. 16-Bit Pixel Design System
 
-- **형태**: `border-radius: 0`, 그림자(`box-shadow`, `text-shadow`) 없음, 1~2px 선명한 보더 유지.
-- **정렬 및 리듬**: 상단 바의 모든 컨트롤(도시 배지/셀렉터, 구역 패널, 액션 버튼)은 동일한 높이(`28px`, 모바일 `24px`)와 균일한 간격으로 정렬한다.
-- **상태 피드백**: hover 시 강조색(`--ui-accent`) 보더, 활성 토글 시 명확한 대비(`is-active`)를 제공한다.
-- **몰입 모드(`HIDE`)**: `HIDE` 클릭 시 캔버스 감상을 방해하는 모든 HUD를 숨기고 최소한의 복귀 버튼(`SHOW`)만 반투명 상태로 유지한다.
+- **Geometry**: `border-radius: 0`, no shadows (`box-shadow`, `text-shadow`), crisp 1–2px borders throughout.
+- **Alignment & Rhythm**: All top-bar controls (city badge/selector, zone panel, action buttons) must share a uniform height (`28px`, `24px` on mobile) and consistent spacing.
+- **State Feedback**: Show accent-colored (`--ui-accent`) borders on hover and high-contrast styling (`is-active`) for active toggles.
+- **Immersive Mode (`HIDE`)**: Clicking `HIDE` conceals all HUD overlays that obstruct the canvas view, leaving only a minimal semi-transparent restore button (`SHOW`).
 
-## 3. 다중 도시 테마 토큰
+## 3. Multi-City Theme Tokens
 
-- 기본 CSS 변수는 `:root`에 정의하되, 각 도시 월드팩은 선택적으로 `theme` 객체를 통해 `--ui-bg`, `--ui-accent`, `--ui-border-inner` 등을 오버라이드할 수 있어야 한다.
-- 캔버스 뷰포트는 항상 `16:9` 비율(`1280x720` 기준)과 `image-rendering: pixelated`를 유지한다.
+- Define default CSS custom properties on `:root`, while allowing each city world pack to optionally override tokens such as `--ui-bg`, `--ui-accent`, and `--ui-border-inner` via its `theme` object.
+- Always preserve a `16:9` aspect ratio (baseline `1280x720`) and `image-rendering: pixelated` on the canvas viewport.

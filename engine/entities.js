@@ -286,9 +286,11 @@
           const fx = Math.round(this.x);
           const fy = Math.round(this.y);
           const wakeX = this.dir > 0 ? fx - 14 : fx + 14;
-          ctx.fillStyle = 'rgba(242, 245, 240, 0.65)';
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = '#f2f5f0';
           ctx.fillRect(wakeX, fy + 3, 14, 1);
           ctx.fillRect(wakeX + (this.dir > 0 ? 4 : 0), fy + 4, 10, 1);
+          ctx.globalAlpha = 1;
 
           ctx.fillStyle = getConfig().palette.outline;
           ctx.fillRect(fx, fy, 15, 5);

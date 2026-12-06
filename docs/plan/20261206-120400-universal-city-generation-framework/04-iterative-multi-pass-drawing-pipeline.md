@@ -1,93 +1,93 @@
-# 04. 최소 3단계+ 반복 드로잉(Iterative Multi-Pass) 파이프라인 설계
+# 04. Minimum 3-Stage+ Iterative Multi-Pass Drawing Pipeline Design
 
-## 1. 왜 단일 드로잉(1-Shot)으로는 고품질 픽셀 시티가 불가능한가?
+## 1. Why Single-Shot Drawing Cannot Produce a High-Quality Pixel City
 
-레퍼런스 이미지를 16-bit 프로시저럴 픽셀아트로 재현할 때 한 번의 코드 작성으로 끝내려 하면 다음 3가지 실패가 필연적으로 발생한다.
+Attempting to recreate a reference image in 16-bit procedural pixel art in a single pass inevitably leads to three failures:
 
-1. **구도·원근 불일치**: 세부 창문과 나무를 먼저 그려 넣은 뒤 지평선 높이나 광장 각도가 레퍼런스와 다르다는 것을 발견하면 수백 줄의 좌표를 전부 폐기해야 한다.
-2. **박스형 단조로움(Boxy Artifact) 및 밀도 불균형**: 한 번에 전체 화면을 채우려 하면 건물이 단순 사각형 나열에 그치고, 지구(District) 사이의 경계면이나 도로변이 텅 비어 보인다.
-3. **레이어 침범 및 가독성 저하**: 원경·중경·근경의 명도 대비와 외곽선 밀도가 정리되지 않아 플레이어가 걸어 다니는 보행 영역(`walkableZones`)과 배경이 시각적으로 섞인다.
+1. **Composition & Perspective Drift**: Drawing fine windows and trees first—only to discover the horizon line or plaza angle diverges from the reference—forces discarding hundreds of lines of coordinates.
+2. **Boxy Artifacts & Uneven Density**: Trying to fill the entire canvas in one go reduces buildings to monotonous rectangles and leaves district borders and roadsides looking barren.
+3. **Layer Bleeding & Poor Readability**: Without calibrated contrast and outline density separating background, midground, and foreground, player `walkableZones` visually blend into background scenery.
 
-따라서 **최소 3회 이상의 명시적 드로잉 패스(Iterative Detailing Passes)와 패스 간 시각 검증 게이트(Critique Gate)**를 아키텍처와 제작 프로세스 양쪽에 강제한다.
+Therefore, **at least three explicit drawing passes (Iterative Detailing Passes) paired with inter-pass visual verification gates (Critique Gates)** are enforced in both architecture and workflow.
 
 ---
 
-## 2. 표준 4-Stage (0 + 3 Passes + Live Pass) 파이프라인
+## 2. Standard 4-Stage (0 + 3 Passes + Live Pass) Pipeline
 
 ```mermaid
 flowchart LR
-  S0["Stage 0: 레퍼런스 해부 & 블루프린트"] --> P1["Pass 1: 구도·원근·실루엣 & 마스크"]
-  P1 --> G1{"Gate 1: 구도/비율 검수"}
-  G1 -- "보정" --> P1
-  G1 -- "통과" --> P2["Pass 2: 중경·건축·지형·식생 구조화"]
-  P2 --> G2{"Gate 2: 입체감/경계 검수"}
-  G2 -- "보정" --> P2
-  G2 -- "통과" --> P3["Pass 3: 마이크로 디테일·간판·텍스처"]
-  P3 --> G3{"Gate 3: 밀도/색감 검수"}
-  G3 -- "보정 (3+α)" --> P3
-  G3 -- "통과" --> P4["Pass 4: 라이브 이펙트·NPC·최종 대조"]
+  S0["Stage 0: Reference Anatomy & Blueprint"] --> P1["Pass 1: Composition, Perspective, Silhouette & Masks"]
+  P1 --> G1{"Gate 1: Framing & Ratio Check"}
+  G1 -- "Refine" --> P1
+  G1 -- "Pass" --> P2["Pass 2: Midground, Architecture, Terrain & Foliage"]
+  P2 --> G2{"Gate 2: Depth & Boundary Check"}
+  G2 -- "Refine" --> P2
+  G2 -- "Pass" --> P3["Pass 3: Micro-Details, Signage & Surface Texture"]
+  P3 --> G3{"Gate 3: Density & Palette Check"}
+  G3 -- "Refine (3+α)" --> P3
+  G3 -- "Pass" --> P4["Pass 4: Live Effects, NPCs & Final Comparison"]
 ```
 
-### Stage 0. 레퍼런스 해부 및 공간 블루프린트 (`map-config.js` 설계)
-- 첨부된 도시 레퍼런스 이미지를 `1280×720` 좌표계로 매핑하여 **지구 분할(Districts)**, **수평선/수계 라인**, **핵심 랜드마크 바운딩 박스**, **주광원 방향**, **32~64색 팔레트 토큰**, **플레이어 보행 폴리곤(`walkableZones`)**을 먼저 확정한다.
+### Stage 0. Reference Anatomy & Spatial Blueprint (`map-config.js` Design)
+- Map the attached city reference image onto the `1280×720` coordinate space and lock down **districts**, **horizon/waterway lines**, **core landmark bounding boxes**, **primary light direction**, a **32–64 color palette**, and **player `walkableZones`** before writing drawing code.
 
-### Pass 1. 구도·실루엣·지형 마스킹 (Blocking & Silhouette Pass)
-- **목표**: 디테일 없이 화면의 **큰 색면(Mass), 원근감, 랜드마크 실루엣, 지형 마스크(`RegionMask`)**만 정확히 잡는다.
-- **드로잉 범위**:
-  - 하늘 그라데이션 밴드 및 수평선 대기 글로우
-  - 원경 산맥/바다 및 스카이라인 기본 실루엣
-  - 강/운하/해안선 영역 폴리곤 + 주요 도로망 + 보행 광장/계단 매스 배치 및 `RegionMask` 등록
-  - 시그니처 랜드마크(예: 에펠탑, 도쿄타워, 빅벤, 대성당)의 전체 외곽 실루엣 배치
-- **Gate 1 검증 기준**: 레퍼런스 이미지와 비교해 구도 분할 비율(하늘:중경:근경), 랜드마크 스케일, 보행 동선 연결성이 일치하는가?
+### Pass 1. Composition, Silhouette & Terrain Masking (Blocking & Silhouette Pass)
+- **Goal**: Establish only the **major color masses, perspective, landmark silhouettes, and terrain masks (`RegionMask`)** with zero micro-detail.
+- **Drawing Scope**:
+  - Sky gradient bands and horizon atmospheric glow
+  - Distant mountain/ocean silhouettes and basic skyline outlines
+  - River/canal/shoreline polygons + primary road network + walkable plaza/stair masses registered into `RegionMask`
+  - Overall silhouette blocking of signature landmarks (e.g., Eiffel Tower, Tokyo Tower, Big Ben, cathedrals)
+- **Gate 1 Verification Criteria**: Do the framing ratios (sky : midground : foreground), landmark scales, and walkable route connectivity match the reference image?
 
-### Pass 2. 건축·지형·식생 구조화 (Structural Articulation Pass)
-- **목표**: 단조로운 실루엣을 16-bit 입체 구조물로 분화시킨다.
-- **드로잉 범위**:
-  - 랜드마크의 기단·몸체·첨탑/돔·입면/측면 명암 분할(3단 명도: 밝은 면 / 중간 면 / 그림자 면 + `1px` 외곽선)
-  - 지구별 건축군(`ArchKit` + 커스텀 빌딩), 교량 교각/트러스, 석축 옹벽, 난간 배치
-  - `RegionMask` 기반 중경·근경 수목 클러스터(`FoliageKit`) 및 Y-정렬 전경 오프스크린 스프라이트(`sprites.js`) 구축
-- **Gate 2 검증 기준**: 직사각형 박스 느낌이 사라졌는가? 물·도로·광장 침범이 0건인가? 보행 영역과 배경의 명도 분리가 명확한가?
+### Pass 2. Architectural, Terrain & Foliage Structuring (Structural Articulation Pass)
+- **Goal**: Differentiate flat silhouettes into three-dimensional 16-bit structures.
+- **Drawing Scope**:
+  - Landmark plinths, shafts, spires/domes, and front/side shading planes (3-step luminance: lit face / midtone / shadow face + `1px` outline)
+  - District building clusters (`ArchKit` + custom buildings), bridge piers/trusses, stone retaining walls, and railings
+  - `RegionMask`-guarded midground/foreground tree clusters (`FoliageKit`) and Y-sorted foreground offscreen sprites (`sprites.js`)
+- **Gate 2 Verification Criteria**: Have boxy rectangular artifacts disappeared? Are there 0 intrusions onto water, roads, or plazas? Is the value separation between walkable zones and backdrop crystal clear?
 
-### Pass 3 (및 3+α 반복). 마이크로 디테일·표면 텍스처·간판 (Micro-Detailing Pass)
-- **목표**: 장인 수준의 픽셀 밀도(Pixel Density)와 도시 고유의 생활감을 불어넣는다.
-- **드로잉 범위**:
-  - 창문 개별 점등/커튼 변주, 어닝 줄무늬, 옥상 설비(실외기·물탱크·루프탑 가랜드 조명), 발코니/부벽/장미창 등 건축 장식
-  - `PixelFont` 기반 지역 상점 간판·돌출 네온·역명판·노선 표지
-  - 광장 타일 줄눈·문양 메달리온, 돌길 자갈·낙엽·이끼, 건물/소품의 방향성 접지 그림자(Cast Shadow), 수면 스페큘러 하이라이트
-  - 어색하거나 비어 보이는 구역(Dead Zone)을 찾아 소품(벤치, 가로등, 플랜터, 노점, 우체통, 망원경 등)과 식생으로 메우는 **3-2, 3-3차 보강 패스** 수행
+### Pass 3 (and 3+α Iterations). Micro-Details, Surface Textures & Signage (Micro-Detailing Pass)
+- **Goal**: Infuse artisan-grade pixel density and authentic local life into the city.
+- **Drawing Scope**:
+  - Individual lit-window / curtain variations, striped awnings, rooftop equipment (AC units, water tanks, rooftop string lights), and architectural ornaments (balconies, buttresses, rose windows)
+  - `PixelFont` shop signs, projecting neon signs, station boards, and transit route plates
+  - Plaza tile grout and medallions, cobblestones/leaves/moss, directional cast grounding shadows beneath buildings and props, and water specular highlights
+  - Execute **Pass 3-2 and 3-3 reinforcement passes** targeting sparse Dead Zones by populating them with street furniture (benches, lamps, planters, stalls, postboxes, binoculars) and greenery
 
-### Pass 4. 생동감 연출 및 상호작용 완성 (Living World & Polish Pass)
-- **목표**: 정지된 픽셀 회화를 살아 숨 쉬는 도시로 전환한다.
-- **드로잉 범위**:
-  - `EffectsKit` 기반 도로 교통, 순환 버스/트램, 수상 선박, 거리 인파 스트림, 가로등/비콘/미디어 파사드 조명, 날씨/불꽃 연출 연결
-  - 도시 맥락에 맞는 NPC 스킨·동선·트레이트 및 랜드마크 스토리 대화(`landmarks`) 작성
-  - 최종 스크린샷 캡처 후 레퍼런스 이미지와 대조하여 미흡한 디테일을 Pass 2~3에 역반영
+### Pass 4. Living World & Interactive Polish (Living World & Polish Pass)
+- **Goal**: Transform the static pixel illustration into a living, breathing city.
+- **Drawing Scope**:
+  - Wire up `EffectsKit` road traffic, loop buses/trams, watercraft, street crowd streams, streetlight/beacon/media-facade glows, and weather/fireworks
+  - Author city-appropriate NPC skins, patrol paths, traits, and landmark story dialogues (`landmarks`)
+  - Capture a final rendered screenshot, compare side-by-side against the reference image, and back-port any missing details into Passes 2–3
 
 ---
 
-## 3. 코드 구조 및 개발자 검증 모드(`?dev=1`) 지원 설계
+## 3. Code Structure & Developer Inspection Mode (`?dev=1`)
 
-### 3.1 패스 분리형 월드팩 코드 구조
-단일 거대 함수 대신 `SceneComposer`에 패스 단위로 등록하여 가독성과 부분 수정성을 확보한다.
+### 3.1 Pass-Separated World Pack Code Structure
+Register drawing stages per pass via `SceneComposer` instead of one monolithic function, ensuring readability and isolated edits.
 
 ```js
-// worlds/<city>/backdrop.js 예시 구조
+// Example structure of worlds/<city>/backdrop.js
 PixelCity.SceneComposer.defineBackdrop('<city>', function (composer, cfg, kits) {
-  // Pass 1: 구도·지평선·지형 마스크·랜드마크 실루엣
+  // Pass 1: Composition, horizon, terrain masks, landmark silhouettes
   composer.pass(1, 'layout-and-masks', function (ctx, mask) { /* ... */ });
 
-  // Pass 2: 지구별 건축 구조물·교량·옹벽·식생 클러스터
+  // Pass 2: District structures, bridges, retaining walls, foliage clusters
   composer.pass(2, 'structures-and-foliage', function (ctx, mask) { /* ... */ });
 
-  // Pass 3: 창문·네온 간판·타일 텍스처·접지 그림자·마이크로 소품
+  // Pass 3: Windows, neon signage, tile textures, grounding shadows, micro-props
   composer.pass(3, 'micro-details-and-signage', function (ctx, mask) { /* ... */ });
 });
 ```
-*(도시 규모가 클 경우 `backdrop-pass1.js`, `backdrop-pass2.js`, `backdrop-pass3.js`로 파일 분할도 동일 API로 지원)*
+*(For large cities, splitting into `backdrop-pass1.js`, `backdrop-pass2.js`, and `backdrop-pass3.js` is supported by the exact same API.)*
 
-### 3.2 개발·생성 전용 시각 검증 기능 (`?dev=1` 격리 원칙)
-일반 사용자 화면에는 일절 노출하지 않고(`ui-ux-guidelines.md` 준수), 에이전트와 제작자가 도시를 생성·검수할 때만 URL 쿼리로 활성화한다.
+### 3.2 Developer & Authoring-Only Visual Inspection Tools (`?dev=1` Isolation Principle)
+Never expose these tools in the standard user UI (per `ui-ux-guidelines.md`); activate them strictly via URL query parameters during authoring and QA:
 
-- `?city=<id>&dev=1&maxPass=1` (또는 `2`, `3`): 지정한 패스까지만 렌더링하여 단계별 구도·밀도 확인.
-- `?city=<id>&dev=1&ref=<encodedPath>&refAlpha=0.4`: 레퍼런스 이미지를 캔버스 위에 지정 투명도로 겹쳐 구도·실루엣 오차를 픽셀 단위로 검수.
-- `?city=<id>&dev=1` 단축키: `D` 키로 보행 폴리곤·충돌체·랜드마크 반경·`RegionMask` 영역 및 `100px` 좌표 그리드 확인.
+- `?city=<id>&dev=1&maxPass=1` (or `2`, `3`): Render up to the specified pass to inspect progressive composition and density.
+- `?city=<id>&dev=1&ref=<encodedPath>&refAlpha=0.4`: Overlay the reference image onto the canvas at configurable opacity to verify silhouette and framing accuracy pixel-by-pixel.
+- `?city=<id>&dev=1` hotkey: Press `D` to inspect walkable polygons, colliders, landmark radii, `RegionMask` zones, and a `100px` coordinate grid.

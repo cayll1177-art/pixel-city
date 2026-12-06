@@ -120,7 +120,7 @@
     const plateCol = route.plateColor || '#e6b842';
 
     if (compact) {
-      // High-Detail Compact City Bus (32x18px — e.g., Seoul Blue Trunk Bus on Sowol-ro)
+      // High-Detail Compact City Bus (32x18px — configurable single-tone transit livery)
       const bx = cx - 16;
       const by = cy - 14;
 
@@ -227,7 +227,7 @@
       return;
     }
 
-    // High-Detail Full-Size Seoul Transit Bus (44x23px — e.g., Namsan Green Bus 'G')
+    // High-Detail Full-Size City Transit Bus (44x23px — configurable transit livery)
     const bx = cx - 22;
     const by = cy - 19;
 
@@ -249,7 +249,7 @@
     ctx.fillRect(bx + 18, by - 2, 4, 1);
     ctx.fillRect(bx + 25, by - 2, 4, 1);
 
-    // Main bus body outline & authentic Seoul single-color vibrant livery + trim band
+    // Main bus body outline & vibrant single-color transit livery + trim band
     ctx.fillStyle = outCol;
     ctx.fillRect(bx, by, 44, 23);
     ctx.fillStyle = primary;
@@ -337,7 +337,7 @@
     ctx.fillRect(bx + 37, by + 17, 4, 2);
     ctx.fillStyle = isStopped ? '#ff6247' : '#b84232';
     ctx.fillRect(bx - 1, by + 15, 3, 3);
-    // Blinking amber boarding beacon on roof when stopped at Namsan bus stop
+    // Blinking amber boarding beacon on roof when stopped at a bus stop
     if (isStopped && (Math.floor(elapsed * 5) & 1)) {
       ctx.fillStyle = '#ffcf5c';
       ctx.fillRect(bx + 19, by - 6, 5, 2);
@@ -814,7 +814,7 @@
           ctx.fillRect(cx - 1, cy - 1, 3, 2);
           ctx.fillRect(cx + 3, cy - 1, 3, 2);
         } else if (type === 'duckBoat') {
-          // High-detail 16-bit Han River Pedal Duck Boat (오리배) with seated couple & paddle splash
+          // High-detail 16-bit Pedal Duck Boat with seated couple & paddle splash
           const bob = Math.round(Math.sin(elapsed * 2.8 + c.bobPhase) * 0.8);
           const by = cy + bob;
           const bodyCol = c.col || '#f7f0dc';
@@ -1037,7 +1037,7 @@
             ctx.fillRect(cx + 3, by - 3, 2, 3);
           }
         } else if (type === 'jetSki') {
-          // Fast Han River water-scooter with dramatic white rooster-tail spray
+          // Fast river water-scooter with dramatic white rooster-tail spray
           const spray = Math.floor(elapsed * 9 + i) & 1;
           const hullCol = c.col || '#f5e1be';
           const accent = c.accentCol || '#bd4e3a';
@@ -1466,30 +1466,183 @@
       }
     },
 
+    /**
+     * Reusable Strict Zero-GC 16-bit Commercial Airliner Renderer.
+     * Drawn centered around (cx, cy); facing = 1 (right) or -1 (left).
+     * Includes tapered nose/tail, swept vertical tail fin with airline emblem,
+     * cockpit windshield, glowing cabin window row, swept wing + winglet,
+     * turbofan engine nacelle, optional landing gear, and blinking strobe/headlight.
+     */
+    drawDetailedAirliner(ctx, cx, cy, facing, pitchRad, tailCol, stripeCol, showGear, strobeOn, showHeadlight) {
+      if (!ctx) return;
+      const dir = facing === -1 ? -1 : 1;
+      const tCol = tailCol || '#559fd4';
+      const sCol = stripeCol || '#72b8e8';
+
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(cy));
+      if (pitchRad) ctx.rotate(pitchRad);
+      if (dir < 0) ctx.scale(-1, 1);
+
+      // 1. Far-side upper wing peeking slightly above fuselage back
+      ctx.fillStyle = '#16110e';
+      ctx.fillRect(-5, -5, 10, 3);
+      ctx.fillStyle = '#9aa8ad';
+      ctx.fillRect(-4, -4, 8, 2);
+
+      // 2. Swept Vertical Tail Stabilizer (rear left, x: -16..-9, y: -11..-2)
+      ctx.fillStyle = '#16110e';
+      ctx.beginPath();
+      ctx.moveTo(-14, -2);
+      ctx.lineTo(-17, -11);
+      ctx.lineTo(-12, -11);
+      ctx.lineTo(-7, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = tCol;
+      ctx.beginPath();
+      ctx.moveTo(-13, -2);
+      ctx.lineTo(-15, -10);
+      ctx.lineTo(-12, -10);
+      ctx.lineTo(-8, -2);
+      ctx.closePath();
+      ctx.fill();
+      // Crisp sunlit leading edge of tail fin & airline tail emblem dot
+      ctx.fillStyle = '#f2f5f7';
+      ctx.fillRect(-13, -9, 1, 5);
+      ctx.fillStyle = '#e04f3e';
+      ctx.fillRect(-14, -7, 2, 2);
+      ctx.fillStyle = '#fff8de';
+      ctx.fillRect(-13, -7, 1, 1);
+
+      // Swept horizontal tailplane stabilizer
+      ctx.fillStyle = '#16110e';
+      ctx.fillRect(-17, -2, 6, 3);
+      ctx.fillStyle = '#b4c0c4';
+      ctx.fillRect(-16, -1, 4, 1);
+
+      // 3. Tapered Aerodynamic Fuselage (x: -14..+16, y: -4..+2)
+      ctx.fillStyle = '#16110e';
+      ctx.fillRect(-14, -3, 27, 6);
+      ctx.fillRect(-11, -4, 22, 1);
+      ctx.fillRect(13, -2, 4, 4);
+      ctx.fillRect(16, -1, 2, 2);
+
+      // Bright sunlit top crown, crisp white main body & shaded metallic belly
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-11, -3, 22, 1);
+      ctx.fillStyle = '#edf1f2';
+      ctx.fillRect(-13, -2, 26, 3);
+      ctx.fillRect(13, -1, 3, 2);
+      ctx.fillStyle = '#9aa8ad';
+      ctx.fillRect(-12, 1, 24, 1);
+
+      // Signature airline cheatline stripe along lower fuselage
+      ctx.fillStyle = sCol;
+      ctx.fillRect(-12, 0, 23, 1);
+
+      // Tinted multi-pane cockpit windshield (x: +11..+14, y: -3..-1)
+      ctx.fillStyle = '#1c3340';
+      ctx.fillRect(11, -3, 4, 2);
+      ctx.fillStyle = '#80c8cf';
+      ctx.fillRect(12, -3, 2, 1);
+
+      // Crisp row of warm glowing passenger cabin windows (x: -9..+9)
+      ctx.fillStyle = '#243a47';
+      for (let wx = -9; wx <= 8; wx += 3) {
+        ctx.fillRect(wx, -2, 2, 1);
+      }
+      ctx.fillStyle = '#ffe08f';
+      for (let wx = -9; wx <= 8; wx += 3) {
+        ctx.fillRect(wx, -2, 1, 1);
+      }
+
+      // 4. Optional Deployed Nose & Main Landing Gear (on runway / parked at gate)
+      if (showGear) {
+        ctx.fillStyle = '#16110e';
+        ctx.fillRect(11, 2, 2, 3); // nose gear strut + tire
+        ctx.fillRect(-2, 2, 3, 3); // main gear strut + bogie wheels
+        ctx.fillStyle = '#9aa8ad';
+        ctx.fillRect(11, 2, 1, 2);
+        ctx.fillRect(-1, 2, 1, 2);
+      }
+
+      // 5. Swept Near-Side Main Wing, Upturned Winglet & Under-Wing Turbofan Engine Pod
+      ctx.fillStyle = '#16110e';
+      ctx.beginPath();
+      ctx.moveTo(4, 0);
+      ctx.lineTo(-4, 5);
+      ctx.lineTo(-9, 5);
+      ctx.lineTo(-2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#cfd8db';
+      ctx.beginPath();
+      ctx.moveTo(3, 0);
+      ctx.lineTo(-4, 4);
+      ctx.lineTo(-7, 4);
+      ctx.lineTo(-1, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Wingtip upturned winglet painted in airline tail color
+      ctx.fillStyle = tCol;
+      ctx.fillRect(-8, 2, 2, 3);
+
+      // Turbofan Jet Engine Nacelle slung beneath wing (x: -1..+5, y: +1..+4)
+      ctx.fillStyle = '#16110e';
+      ctx.fillRect(-1, 1, 6, 4);
+      ctx.fillStyle = '#d4dde0';
+      ctx.fillRect(0, 2, 4, 2);
+      ctx.fillStyle = '#47565e';
+      ctx.fillRect(4, 2, 1, 2); // dark front turbofan intake rim
+
+      // 6. Blinking Navigation & Anti-Collision Strobe Lights + Forward Landing Headlight
+      if (strobeOn) {
+        ctx.fillStyle = '#ff5c4d';
+        ctx.fillRect(-8, 4, 2, 1); // red wingtip nav light
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-14, -11, 2, 1); // tail strobe flash
+      }
+      if (showHeadlight) {
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = '#fff5bd';
+        ctx.fillRect(17, -1, 6, 3);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(16, -1, 2, 2);
+      }
+
+      ctx.restore();
+    },
+
     renderDistantPlane(ctx, elapsed, planeCfg, mapWidth) {
       if (!ctx || !planeCfg) return;
-      const w = (mapWidth || 1280) + 80;
+      const w = (mapWidth || 1280) + 120;
       const dir = planeCfg.dir === -1 ? -1 : 1;
       const raw = (planeCfg.x + elapsed * planeCfg.speed * dir) % w;
-      const px = Math.round((raw < 0 ? raw + w : raw) - 40);
-      const py = Math.round(planeCfg.y);
+      const px = Math.round((raw < 0 ? raw + w : raw) - 60);
+      const py = Math.round(planeCfg.y + Math.sin(elapsed * 0.9) * 1.2);
 
-      // Faint contrail ribbon
-      ctx.globalAlpha = typeof planeCfg.trailAlpha === 'number' ? planeCfg.trailAlpha : 0.34;
-      ctx.fillStyle = planeCfg.trailCol || '#fff0d6';
-      ctx.fillRect(dir > 0 ? px - 36 : px + 8, py + 1, 34, 1);
+      // Soft dual-engine high-altitude contrail ribbons fading behind the airliner
+      const trailBaseAlpha = typeof planeCfg.trailAlpha === 'number' ? planeCfg.trailAlpha : 0.36;
+      ctx.fillStyle = planeCfg.trailCol || '#fff5e0';
+      ctx.globalAlpha = trailBaseAlpha;
+      ctx.fillRect(dir > 0 ? px - 42 : px + 14, py, 26, 1);
+      ctx.fillRect(dir > 0 ? px - 36 : px + 14, py + 2, 20, 1);
+      ctx.globalAlpha = trailBaseAlpha * 0.45;
+      ctx.fillRect(dir > 0 ? px - 68 : px + 40, py, 28, 1);
+      ctx.fillRect(dir > 0 ? px - 60 : px + 34, py + 2, 24, 1);
       ctx.globalAlpha = 1;
 
-      // Crisp pixel aircraft silhouette
-      ctx.fillStyle = planeCfg.bodyCol || '#4a3d36';
-      ctx.fillRect(px, py, 6, 2);
-      ctx.fillRect(px + 2, py - 2, 2, 6);
-
-      // Blinking navigation strobe
-      if (Math.sin(elapsed * 6) > 0.2) {
-        ctx.fillStyle = planeCfg.strobeCol || '#ff8570';
-        ctx.fillRect(px + 2, py, 2, 1);
-      }
+      // Detailed 16-bit commercial airliner cruising across the sunset sky
+      const strobeOn = Math.sin(elapsed * 6.2) > 0.25;
+      this.drawDetailedAirliner(
+        ctx, px, py, dir, 0,
+        planeCfg.tailCol || '#559fd4',
+        planeCfg.stripeCol || '#72b8e8',
+        false, strobeOn, false
+      );
     },
 
     renderDriftingSprite(ctx, elapsed, sprite, cfg) {
