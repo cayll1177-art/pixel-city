@@ -83,74 +83,264 @@
     }
   }
 
-  // Module-scope vehicle drawers (Zero-GC)
+  // Compact 3x5 micro-glyphs for transit side badges ('B', 'G', 'R', 'Y') — Zero-GC
+  const BUS_BADGE_GLYPHS = {
+    B: [0x6, 0x5, 0x6, 0x5, 0x6], // 110, 101, 110, 101, 110
+    G: [0x7, 0x4, 0x5, 0x5, 0x7], // 111, 100, 101, 101, 111
+    R: [0x6, 0x5, 0x6, 0x5, 0x5],
+    Y: [0x5, 0x5, 0x2, 0x2, 0x2]
+  };
+
+  function drawBusBadgeLetter(ctx, letter, x, y, col) {
+    const rows = BUS_BADGE_GLYPHS[letter];
+    if (!rows) return;
+    ctx.fillStyle = col;
+    for (let r = 0; r < 5; r++) {
+      const bits = rows[r];
+      if (bits & 4) ctx.fillRect(x, y + r, 1, 1);
+      if (bits & 2) ctx.fillRect(x + 1, y + r, 1, 1);
+      if (bits & 1) ctx.fillRect(x + 2, y + r, 1, 1);
+    }
+  }
+
+  // Module-scope vehicle drawers (Strict Zero-GC, High-Detail Transit Bus Livery)
   function drawBusVehicle(ctx, cx, cy, route, isStopped, elapsed, outCol) {
-    const bx = cx - 21;
-    const by = cy - 18;
-    const primary = route.color || '#ecc858';
-    const secondary = route.colorSecondary || '#4c7d46';
-    const roofHi = route.roofHighlight || '#fae08c';
-    const lowerShade = route.lowerShade || '#365c32';
+    const compact = !!route.compact;
+    const facingLeft = !!route.reverse;
+    const primary = route.color || '#388e3c';
+    const roofHi = route.roofHighlight || '#60ba5b';
+    const lowerShade = route.lowerShade || '#215c27';
+    const roofPodCol = route.roofPodColor || primary;
+    const roofPodHi = route.roofPodHighlight || roofHi;
     const winCol = route.windowColor || '#f7e1a1';
     const windshieldCol = route.windshieldColor || '#8ec2c4';
-    const headCol = route.headlightColor || '#fff5bd';
+    const headCol = route.headlightColor || '#fff8de';
+    const badgeLetter = route.badgeLetter || null;
+    const badgeBg = route.badgeBg || '#f5f0e4';
+    const plateCol = route.plateColor || '#e6b842';
+
+    if (compact) {
+      // High-Detail Compact City Bus (32x18px — e.g., Seoul Blue Trunk Bus on Sowol-ro)
+      const bx = cx - 16;
+      const by = cy - 14;
+
+      // Ground shadow
+      ctx.globalAlpha = 0.38;
+      ctx.fillStyle = '#120e0a';
+      ctx.fillRect(bx + 2, by + 16, 28, 4);
+      ctx.globalAlpha = 1;
+
+      // Iconic CNG Roof Pod (white for Blue Bus, green for Green Bus)
+      const podX = facingLeft ? bx + 5 : bx + 7;
+      ctx.fillStyle = outCol;
+      ctx.fillRect(podX, by - 4, 20, 5);
+      ctx.fillStyle = roofPodCol;
+      ctx.fillRect(podX + 1, by - 3, 18, 3);
+      ctx.fillStyle = roofPodHi;
+      ctx.fillRect(podX + 2, by - 3, 16, 1);
+
+      // Main body shell & shaded lower skirt
+      ctx.fillStyle = outCol;
+      ctx.fillRect(bx, by, 32, 18);
+      ctx.fillStyle = primary;
+      ctx.fillRect(bx + 1, by + 1, 30, 15);
+      ctx.fillStyle = roofHi;
+      ctx.fillRect(bx + 1, by + 1, 30, 2);
+      ctx.fillStyle = lowerShade;
+      ctx.fillRect(bx + 1, by + 14, 30, 2);
+
+      // Continuous dark-tinted glass window band
+      ctx.fillStyle = '#1b2b33';
+      ctx.fillRect(bx + 2, by + 3, 28, 7);
+
+      if (!facingLeft) {
+        // Facing Right: Rear passenger windows + Front panoramic windshield + LED destination
+        ctx.fillStyle = winCol;
+        ctx.fillRect(bx + 3, by + 4, 5, 5);
+        ctx.fillRect(bx + 10, by + 4, 5, 5);
+        ctx.fillRect(bx + 17, by + 4, 5, 5);
+        // Tiny passenger head silhouettes
+        ctx.fillStyle = '#40342d';
+        ctx.fillRect(bx + 5, by + 6, 2, 3);
+        ctx.fillRect(bx + 12, by + 6, 2, 3);
+        // Panoramic windshield + amber LED route number bar + glass reflection
+        ctx.fillStyle = windshieldCol;
+        ctx.fillRect(bx + 24, by + 4, 6, 6);
+        ctx.fillStyle = '#ffe08f';
+        ctx.fillRect(bx + 25, by + 4, 4, 1); // LED route number
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(bx + 25, by + 6, 2, 1);
+        // White vertical side badge ('B'/'G') + folding middle door
+        ctx.fillStyle = badgeBg;
+        ctx.fillRect(bx + 10, by + 10, 5, 6);
+        if (badgeLetter) drawBusBadgeLetter(ctx, badgeLetter, bx + 11, by + 10, primary);
+        ctx.fillStyle = '#243a42';
+        ctx.fillRect(bx + 17, by + 10, 5, 6);
+        ctx.fillStyle = '#6e9da1';
+        ctx.fillRect(bx + 18, by + 11, 3, 4);
+        // Headlight, yellow commercial plate & rear taillight
+        ctx.fillStyle = headCol;
+        ctx.fillRect(bx + 30, by + 12, 3, 2);
+        ctx.fillStyle = plateCol;
+        ctx.fillRect(bx + 27, by + 14, 3, 2);
+        ctx.fillStyle = '#c94636';
+        ctx.fillRect(bx - 1, by + 12, 2, 2);
+      } else {
+        // Facing Left: Front panoramic windshield on left + passenger windows right
+        ctx.fillStyle = windshieldCol;
+        ctx.fillRect(bx + 2, by + 4, 6, 6);
+        ctx.fillStyle = '#ffe08f';
+        ctx.fillRect(bx + 3, by + 4, 4, 1);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(bx + 3, by + 6, 2, 1);
+        ctx.fillStyle = winCol;
+        ctx.fillRect(bx + 10, by + 4, 5, 5);
+        ctx.fillRect(bx + 17, by + 4, 5, 5);
+        ctx.fillRect(bx + 24, by + 4, 5, 5);
+        ctx.fillStyle = '#40342d';
+        ctx.fillRect(bx + 12, by + 6, 2, 3);
+        ctx.fillRect(bx + 25, by + 6, 2, 3);
+        // White vertical side badge ('B'/'G') + folding middle door
+        ctx.fillStyle = badgeBg;
+        ctx.fillRect(bx + 17, by + 10, 5, 6);
+        if (badgeLetter) drawBusBadgeLetter(ctx, badgeLetter, bx + 18, by + 10, primary);
+        ctx.fillStyle = '#243a42';
+        ctx.fillRect(bx + 10, by + 10, 5, 6);
+        ctx.fillStyle = '#6e9da1';
+        ctx.fillRect(bx + 11, by + 11, 3, 4);
+        // Headlight on left, yellow plate & taillight on right
+        ctx.fillStyle = headCol;
+        ctx.fillRect(bx - 1, by + 12, 3, 2);
+        ctx.fillStyle = plateCol;
+        ctx.fillRect(bx + 2, by + 14, 3, 2);
+        ctx.fillStyle = '#c94636';
+        ctx.fillRect(bx + 31, by + 12, 2, 2);
+      }
+
+      // Tires & silver alloy hubcaps
+      ctx.fillStyle = '#14110f';
+      ctx.fillRect(bx + 5, by + 15, 6, 4);
+      ctx.fillRect(bx + 21, by + 15, 6, 4);
+      ctx.fillStyle = '#b5ada0';
+      ctx.fillRect(bx + 7, by + 16, 2, 2);
+      ctx.fillRect(bx + 23, by + 16, 2, 2);
+      return;
+    }
+
+    // High-Detail Full-Size Seoul Transit Bus (44x23px — e.g., Namsan Green Bus 'G')
+    const bx = cx - 22;
+    const by = cy - 19;
 
     // Ground shadow
     ctx.globalAlpha = 0.42;
     ctx.fillStyle = '#120e0a';
-    ctx.fillRect(bx + 2, by + 20, 40, 5);
+    ctx.fillRect(bx + 2, by + 21, 42, 5);
     ctx.globalAlpha = 1;
 
-    // Roof battery / AC pod
+    // Signature Sculpted Rooftop CNG / Electric Battery Pod with louver vents
     ctx.fillStyle = outCol;
-    ctx.fillRect(bx + 7, by - 4, 24, 5);
-    ctx.fillStyle = '#cfc5b2';
-    ctx.fillRect(bx + 8, by - 3, 22, 3);
-
-    // Main bus body outline & two-tone livery
-    ctx.fillStyle = outCol;
-    ctx.fillRect(bx, by, 42, 22);
-    ctx.fillStyle = primary;
-    ctx.fillRect(bx + 2, by + 2, 38, 11);
-    ctx.fillStyle = roofHi;
-    ctx.fillRect(bx + 2, by + 2, 38, 2);
-    ctx.fillStyle = secondary;
-    ctx.fillRect(bx + 2, by + 13, 38, 7);
+    ctx.fillRect(bx + 7, by - 5, 27, 6);
+    ctx.fillStyle = roofPodCol;
+    ctx.fillRect(bx + 8, by - 4, 25, 4);
+    ctx.fillStyle = roofPodHi;
+    ctx.fillRect(bx + 9, by - 4, 23, 1);
     ctx.fillStyle = lowerShade;
-    ctx.fillRect(bx + 2, by + 18, 38, 2);
+    ctx.fillRect(bx + 11, by - 2, 4, 1);
+    ctx.fillRect(bx + 18, by - 2, 4, 1);
+    ctx.fillRect(bx + 25, by - 2, 4, 1);
 
-    // Passenger window band & front windshield
-    ctx.fillStyle = '#263c44';
-    ctx.fillRect(bx + 4, by + 4, 34, 8);
-    ctx.fillStyle = winCol;
-    ctx.fillRect(bx + 5, by + 5, 7, 5);
-    ctx.fillRect(bx + 14, by + 5, 7, 5);
-    ctx.fillRect(bx + 23, by + 5, 6, 5);
+    // Main bus body outline & authentic Seoul single-color vibrant livery + trim band
+    ctx.fillStyle = outCol;
+    ctx.fillRect(bx, by, 44, 23);
+    ctx.fillStyle = primary;
+    ctx.fillRect(bx + 2, by + 2, 40, 19);
+    ctx.fillStyle = roofHi;
+    ctx.fillRect(bx + 2, by + 2, 40, 2);
+    // Subtle dark rubber bumper rub-rail & lower shaded skirt
+    ctx.fillStyle = lowerShade;
+    ctx.fillRect(bx + 2, by + 18, 40, 3);
+    ctx.fillStyle = '#1b2024';
+    ctx.fillRect(bx + 2, by + 20, 40, 1);
+
+    // Continuous tinted panoramic glass window band
+    ctx.fillStyle = '#192930';
+    ctx.fillRect(bx + 3, by + 4, 38, 9);
+
+    // Three sunlit passenger windows with mullions, glass sheen & tiny seated riders
+    const winXs = [bx + 4, bx + 13, bx + 22];
+    for (let w = 0; w < 3; w++) {
+      const wx = winXs[w];
+      ctx.fillStyle = '#4e777d';
+      ctx.fillRect(wx, by + 5, 7, 2);
+      ctx.fillStyle = winCol;
+      ctx.fillRect(wx, by + 7, 7, 5);
+      ctx.fillStyle = '#fff8de';
+      ctx.fillRect(wx + 1, by + 5, 2, 1); // diagonal glass glint
+      // Tiny passenger silhouette inside bus
+      ctx.fillStyle = '#3b2e26';
+      ctx.fillRect(wx + 2 + (w & 1), by + 8, 2, 4);
+    }
+
+    // Tall Panoramic Front Windshield + Amber LED Route Matrix ("01A" / "262") + Wipers
     ctx.fillStyle = windshieldCol;
-    ctx.fillRect(bx + 31, by + 5, 6, 6);
+    ctx.fillRect(bx + 31, by + 5, 9, 8);
+    ctx.fillStyle = '#182226';
+    ctx.fillRect(bx + 32, by + 5, 7, 2); // LED destination header box
+    ctx.fillStyle = '#ffe08f';
+    ctx.fillRect(bx + 33, by + 5, 2, 1);
+    ctx.fillRect(bx + 36, by + 5, 2, 1);
+    ctx.fillStyle = '#fff8de';
+    ctx.fillRect(bx + 32, by + 8, 3, 1);
+    ctx.fillRect(bx + 33, by + 9, 2, 1); // specular windshield streak
+    ctx.fillStyle = '#16110e';
+    ctx.fillRect(bx + 34, by + 11, 1, 2); // wiper blade
+    ctx.fillRect(bx + 37, by + 11, 1, 2);
 
-    // Boarding door (glows brighter when stopped)
-    ctx.fillStyle = '#2d454d';
-    ctx.fillRect(bx + 22, by + 12, 7, 8);
-    ctx.fillStyle = isStopped ? '#fae29e' : '#5f878a';
-    ctx.fillRect(bx + 23, by + 13, 5, 6);
+    // Signature Tall White Side Badge Panel with crisp 'G' or 'B' emblem (matching reference!)
+    if (badgeLetter) {
+      ctx.fillStyle = badgeBg;
+      ctx.fillRect(bx + 12, by + 13, 6, 7);
+      drawBusBadgeLetter(ctx, badgeLetter, bx + 13, by + 14, primary);
+    }
 
-    // Wheels & hubcaps
+    // Folding Middle Boarding Door & Front Door (glows warm amber when stopped at bus shelter)
+    ctx.fillStyle = '#1f333b';
+    ctx.fillRect(bx + 21, by + 12, 7, 9);
+    ctx.fillStyle = isStopped ? '#ffe5a3' : '#5f8a8e';
+    ctx.fillRect(bx + 22, by + 13, 2, 7);
+    ctx.fillRect(bx + 25, by + 13, 2, 7);
+    // Front door glass strip near windshield
+    ctx.fillStyle = '#243a42';
+    ctx.fillRect(bx + 29, by + 12, 3, 9);
+    ctx.fillStyle = isStopped ? '#fae09e' : '#73a3a6';
+    ctx.fillRect(bx + 30, by + 13, 1, 6);
+
+    // Front Side-View Mirror Bracket
+    ctx.fillStyle = outCol;
+    ctx.fillRect(bx + 42, by + 5, 2, 4);
+
+    // Wheels, Wheel-Well Arches & Bright Silver Alloy Hubcaps
     ctx.fillStyle = '#14110f';
-    ctx.fillRect(bx + 6, by + 19, 8, 5);
-    ctx.fillRect(bx + 28, by + 19, 8, 5);
-    ctx.fillStyle = '#8f877b';
-    ctx.fillRect(bx + 8, by + 21, 4, 2);
-    ctx.fillRect(bx + 30, by + 21, 4, 2);
+    ctx.fillRect(bx + 5, by + 19, 8, 5);
+    ctx.fillRect(bx + 30, by + 19, 8, 5);
+    ctx.fillStyle = '#b8b0a2';
+    ctx.fillRect(bx + 7, by + 20, 4, 3);
+    ctx.fillRect(bx + 32, by + 20, 4, 3);
+    ctx.fillStyle = '#5c5852';
+    ctx.fillRect(bx + 8, by + 21, 2, 1);
+    ctx.fillRect(bx + 33, by + 21, 2, 1);
 
-    // Headlights, brake lights & blinking amber boarding beacon
+    // Twin Bright Headlights, Yellow Commercial License Plate & Rear Brake Lights
     ctx.fillStyle = headCol;
-    ctx.fillRect(bx + 40, by + 14, 4, 3);
+    ctx.fillRect(bx + 41, by + 15, 4, 3);
+    ctx.fillStyle = plateCol;
+    ctx.fillRect(bx + 37, by + 17, 4, 2);
     ctx.fillStyle = isStopped ? '#ff6247' : '#b84232';
-    ctx.fillRect(bx - 1, by + 14, 3, 3);
+    ctx.fillRect(bx - 1, by + 15, 3, 3);
+    // Blinking amber boarding beacon on roof when stopped at Namsan bus stop
     if (isStopped && (Math.floor(elapsed * 5) & 1)) {
       ctx.fillStyle = '#ffcf5c';
-      ctx.fillRect(bx + 18, by + 1, 5, 2);
+      ctx.fillRect(bx + 19, by - 6, 5, 2);
     }
   }
 
@@ -261,6 +451,12 @@
           colorSecondary: v.colorSecondary || null,
           roofHighlight: v.roofHighlight || null,
           lowerShade: v.lowerShade || null,
+          roofPodColor: v.roofPodColor || null,
+          roofPodHighlight: v.roofPodHighlight || null,
+          badgeLetter: v.badgeLetter || null,
+          badgeBg: v.badgeBg || null,
+          plateColor: v.plateColor || null,
+          compact: !!v.compact,
           windowColor: v.windowColor || null,
           windshieldColor: v.windshieldColor || null,
           headlightColor: v.headlightColor || null,
@@ -320,8 +516,12 @@
           speed: typeof c.speed === 'number' ? c.speed : 8,
           dir: c.dir === -1 ? -1 : 1,
           col: c.col || '#ebe4d8',
+          shadeCol: c.shadeCol || null,
           sailCol: c.sailCol || '#fff9ed',
-          accentCol: c.accentCol || '#ffe08f'
+          accentCol: c.accentCol || '#ffe08f',
+          riderCol: c.riderCol || '#d96452',
+          riderCol2: c.riderCol2 || '#5eb0b5',
+          bobPhase: typeof c.bobPhase === 'number' ? c.bobPhase : i * 1.7
         });
       }
 
@@ -613,13 +813,283 @@
           ctx.fillRect(cx - 5, cy - 1, 3, 2);
           ctx.fillRect(cx - 1, cy - 1, 3, 2);
           ctx.fillRect(cx + 3, cy - 1, 3, 2);
+        } else if (type === 'duckBoat') {
+          // High-detail 16-bit Han River Pedal Duck Boat (오리배) with seated couple & paddle splash
+          const bob = Math.round(Math.sin(elapsed * 2.8 + c.bobPhase) * 0.8);
+          const by = cy + bob;
+          const bodyCol = c.col || '#f7f0dc';
+          const shadeCol = c.shadeCol || '#cfc4ab';
+          const beakCol = c.accentCol || '#e06a3b';
+          const splash = Math.floor(elapsed * 6 + i) & 1;
+
+          // Subtle water reflection & frothy rear pedal wake
+          ctx.globalAlpha = 0.28;
+          ctx.fillStyle = bodyCol;
+          ctx.fillRect(cx - 6, cy + 5, 13, 2);
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = '#e8f9fa';
+          if (dir > 0) {
+            ctx.fillRect(cx - 12 - splash, cy + 3, 5, 1);
+            ctx.fillRect(cx - 10, cy + 4, 4, 1);
+            ctx.fillRect(cx - 8, cy + 2 - splash, 2, 1);
+          } else {
+            ctx.fillRect(cx + 8 + splash, cy + 3, 5, 1);
+            ctx.fillRect(cx + 7, cy + 4, 4, 1);
+            ctx.fillRect(cx + 7, cy + 2 - splash, 2, 1);
+          }
+          ctx.globalAlpha = 1;
+
+          // Dark outer silhouette of duck body, upturned tail, curved neck & head
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 7, by - 2, 15, 7);
+          ctx.fillRect(cx - 6, by - 3, 13, 2);
+          if (dir > 0) {
+            ctx.fillRect(cx + 3, by - 8, 5, 7);  // neck & head
+            ctx.fillRect(cx + 7, by - 6, 4, 3);  // beak outline
+            ctx.fillRect(cx - 9, by - 4, 4, 4);  // tail tip
+          } else {
+            ctx.fillRect(cx - 7, by - 8, 5, 7);  // neck & head
+            ctx.fillRect(cx - 10, by - 6, 4, 3); // beak outline
+            ctx.fillRect(cx + 6, by - 4, 4, 4);  // tail tip
+          }
+
+          // Plump shaded duck body & wing contour
+          ctx.fillStyle = shadeCol;
+          ctx.fillRect(cx - 6, by + 1, 13, 3);
+          ctx.fillStyle = bodyCol;
+          ctx.fillRect(cx - 6, by - 1, 13, 3);
+          ctx.fillStyle = '#fffbf0';
+          ctx.fillRect(cx - 4, by - 1, 7, 1); // sunlit wing ridge
+
+          // Recessed cockpit & two tiny seated couple riders with life vests
+          ctx.fillStyle = '#2d3b42';
+          ctx.fillRect(cx - 4, by - 3, 7, 3);
+          // Rider 1
+          ctx.fillStyle = '#ecc29a';
+          ctx.fillRect(cx - 3, by - 5, 2, 2);
+          ctx.fillStyle = c.riderCol || '#d96452';
+          ctx.fillRect(cx - 3, by - 3, 2, 2);
+          // Rider 2
+          ctx.fillStyle = '#ecc29a';
+          ctx.fillRect(cx, by - 5, 2, 2);
+          ctx.fillStyle = c.riderCol2 || '#5eb0b5';
+          ctx.fillRect(cx, by - 3, 2, 2);
+
+          // Duck neck, head, eye & bright orange beak
+          if (dir > 0) {
+            ctx.fillStyle = bodyCol;
+            ctx.fillRect(cx + 4, by - 7, 3, 6);
+            ctx.fillRect(cx - 8, by - 3, 3, 2); // tail
+            ctx.fillStyle = '#16110e';
+            ctx.fillRect(cx + 6, by - 6, 1, 1); // eye
+            ctx.fillStyle = beakCol;
+            ctx.fillRect(cx + 7, by - 5, 3, 2); // orange beak
+          } else {
+            ctx.fillStyle = bodyCol;
+            ctx.fillRect(cx - 6, by - 7, 3, 6);
+            ctx.fillRect(cx + 6, by - 3, 3, 2); // tail
+            ctx.fillStyle = '#16110e';
+            ctx.fillRect(cx - 6, by - 6, 1, 1); // eye
+            ctx.fillStyle = beakCol;
+            ctx.fillRect(cx - 9, by - 5, 3, 2); // orange beak
+          }
+        } else if (type === 'kayak') {
+          // Sleek recreational kayak with animated dipping double-blade paddle & wake
+          const stroke = Math.floor(elapsed * 4.5 + i) & 1;
+          const hullCol = c.col || '#d96452';
+          const riderCol = c.riderCol || '#e8c468';
+
+          // Sparkling trailing wake & paddle splash
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = '#e8f9fa';
+          ctx.fillRect(dir > 0 ? cx - 12 : cx + 7, cy + 2, 6, 1);
+          ctx.fillRect(cx - 2 + stroke * 4, cy + 3, 2, 1);
+          ctx.globalAlpha = 1;
+
+          // Pointed kayak hull with sunlit deck highlight
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 7, cy, 15, 4);
+          ctx.fillRect(cx - 9, cy + 1, 19, 2);
+          ctx.fillStyle = hullCol;
+          ctx.fillRect(cx - 7, cy + 1, 15, 2);
+          ctx.fillStyle = '#fff4da';
+          ctx.fillRect(cx - 4, cy + 1, 8, 1);
+
+          // Seated paddler with helmet/head & life vest
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 2, cy - 5, 5, 6);
+          ctx.fillStyle = '#ecc29a';
+          ctx.fillRect(cx - 1, cy - 4, 3, 2);
+          ctx.fillStyle = riderCol;
+          ctx.fillRect(cx - 1, cy - 2, 3, 3);
+
+          // Animated diagonal double-bladed paddle
+          ctx.fillStyle = '#241c18';
+          if (stroke === 0) {
+            ctx.fillRect(cx - 4, cy - 4, 2, 1);
+            ctx.fillRect(cx - 2, cy - 2, 4, 1);
+            ctx.fillRect(cx + 2, cy, 2, 2);
+            ctx.fillStyle = '#ffe08f';
+            ctx.fillRect(cx - 5, cy - 5, 2, 2);
+            ctx.fillRect(cx + 3, cy + 1, 2, 2);
+          } else {
+            ctx.fillRect(cx + 3, cy - 4, 2, 1);
+            ctx.fillRect(cx - 2, cy - 2, 4, 1);
+            ctx.fillRect(cx - 4, cy, 2, 2);
+            ctx.fillStyle = '#ffe08f';
+            ctx.fillRect(cx + 4, cy - 5, 2, 2);
+            ctx.fillRect(cx - 5, cy + 1, 2, 2);
+          }
+        } else if (type === 'paddleboard') {
+          // Stand-Up Paddleboard (SUP) with standing rider & gentle rowing stroke
+          const stroke = Math.floor(elapsed * 3.2 + i) & 1;
+          const boardCol = c.col || '#5eb0b5';
+          const topCol = c.riderCol || '#f2e0c2';
+
+          // Subtle wake & ripple under board
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = '#e8f9fa';
+          ctx.fillRect(dir > 0 ? cx - 10 : cx + 6, cy + 3, 5, 1);
+          ctx.fillRect(cx - 5, cy + 3, 10, 1);
+          ctx.globalAlpha = 1;
+
+          // Flat SUP board with racing stripe
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 7, cy, 15, 4);
+          ctx.fillStyle = boardCol;
+          ctx.fillRect(cx - 6, cy + 1, 13, 2);
+          ctx.fillStyle = '#fff4da';
+          ctx.fillRect(cx - 4, cy + 1, 9, 1);
+
+          // Standing rider (legs, rashguard, head)
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 2, cy - 9, 5, 10);
+          ctx.fillStyle = '#241c18';
+          ctx.fillRect(cx - 1, cy - 8, 3, 1); // hair
+          ctx.fillStyle = '#ecc29a';
+          ctx.fillRect(cx - 1, cy - 7, 3, 2); // face
+          ctx.fillStyle = topCol;
+          ctx.fillRect(cx - 1, cy - 5, 3, 3); // rashguard
+          ctx.fillStyle = '#2d4652';
+          ctx.fillRect(cx - 1, cy - 2, 3, 2); // boardshorts/legs
+
+          // Tall SUP oar dipping into water
+          const oarX = dir > 0 ? cx + 3 + stroke : cx - 4 - stroke;
+          ctx.fillStyle = '#593927';
+          ctx.fillRect(oarX, cy - 5, 1, 8);
+          ctx.fillStyle = '#e3b664';
+          ctx.fillRect(oarX, cy + 2, 2, 1);
+        } else if (type === 'windsurf') {
+          // High-detail Windsurfer with angled striped sunset sail & spray wake
+          const bob = Math.round(Math.sin(elapsed * 3.5 + c.bobPhase) * 0.6);
+          const by = cy + bob;
+          const sailCol = c.sailCol || '#f5e1be';
+          const stripeCol = c.accentCol || '#d96452';
+          const boardCol = c.col || '#e8c468';
+
+          // Frothy speed wake & water reflection
+          ctx.globalAlpha = 0.58;
+          ctx.fillStyle = '#e8f9fa';
+          ctx.fillRect(dir > 0 ? cx - 12 : cx + 6, cy + 3, 7, 1);
+          ctx.fillRect(dir > 0 ? cx - 8 : cx + 5, cy + 2, 4, 1);
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = sailCol;
+          ctx.fillRect(cx - 3, cy + 5, 8, 3);
+          ctx.globalAlpha = 1;
+
+          // Surfboard hull
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 6, by + 1, 13, 3);
+          ctx.fillStyle = boardCol;
+          ctx.fillRect(cx - 5, by + 2, 11, 1);
+
+          // Tall curved mast & striped triangular sail
+          ctx.fillStyle = '#16110e';
+          if (dir > 0) {
+            ctx.fillRect(cx + 1, by - 13, 2, 15);
+            ctx.fillRect(cx - 4, by - 10, 6, 10);
+            ctx.fillStyle = sailCol;
+            ctx.fillRect(cx - 3, by - 9, 4, 8);
+            ctx.fillRect(cx - 1, by - 12, 2, 3);
+            ctx.fillStyle = stripeCol;
+            ctx.fillRect(cx - 3, by - 6, 4, 2);
+            // Leaning surfer on back side of sail
+            ctx.fillStyle = '#16110e';
+            ctx.fillRect(cx - 5, by - 6, 3, 7);
+            ctx.fillStyle = '#ecc29a';
+            ctx.fillRect(cx - 4, by - 5, 2, 2);
+            ctx.fillStyle = c.riderCol || '#456b73';
+            ctx.fillRect(cx - 4, by - 3, 2, 3);
+          } else {
+            ctx.fillRect(cx - 2, by - 13, 2, 15);
+            ctx.fillRect(cx - 1, by - 10, 6, 10);
+            ctx.fillStyle = sailCol;
+            ctx.fillRect(cx, by - 9, 4, 8);
+            ctx.fillRect(cx, by - 12, 2, 3);
+            ctx.fillStyle = stripeCol;
+            ctx.fillRect(cx, by - 6, 4, 2);
+            // Leaning surfer
+            ctx.fillStyle = '#16110e';
+            ctx.fillRect(cx + 3, by - 6, 3, 7);
+            ctx.fillStyle = '#ecc29a';
+            ctx.fillRect(cx + 3, by - 5, 2, 2);
+            ctx.fillStyle = c.riderCol || '#456b73';
+            ctx.fillRect(cx + 3, by - 3, 2, 3);
+          }
+        } else if (type === 'jetSki') {
+          // Fast Han River water-scooter with dramatic white rooster-tail spray
+          const spray = Math.floor(elapsed * 9 + i) & 1;
+          const hullCol = c.col || '#f5e1be';
+          const accent = c.accentCol || '#bd4e3a';
+
+          // Rooster-tail spray trail
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = '#fffbf0';
+          if (dir > 0) {
+            ctx.fillRect(cx - 14 - spray, cy + 2, 8, 1);
+            ctx.fillRect(cx - 11, cy + 1 - spray, 5, 2);
+            ctx.fillRect(cx - 7, cy - spray, 2, 2);
+          } else {
+            ctx.fillRect(cx + 7 + spray, cy + 2, 8, 1);
+            ctx.fillRect(cx + 7, cy + 1 - spray, 5, 2);
+            ctx.fillRect(cx + 6, cy - spray, 2, 2);
+          }
+          ctx.globalAlpha = 1;
+
+          // Sleek jet-ski hull & leaning rider
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 6, cy - 1, 13, 5);
+          ctx.fillStyle = hullCol;
+          ctx.fillRect(cx - 5, cy, 11, 3);
+          ctx.fillStyle = accent;
+          ctx.fillRect(cx - 4, cy + 1, 9, 1);
+          // Rider gripping handlebars
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 2, cy - 6, 5, 6);
+          ctx.fillStyle = '#ecc29a';
+          ctx.fillRect(cx - 1, cy - 5, 3, 2);
+          ctx.fillStyle = c.riderCol || '#e8c468';
+          ctx.fillRect(cx - 1, cy - 3, 3, 3);
         } else {
-          // Crisp pixel yacht / sailboat
+          // Upgraded crisp pixel sailboat / yacht with outline, twin sails & wake
+          ctx.globalAlpha = 0.45;
+          ctx.fillStyle = '#e8f9fa';
+          ctx.fillRect(dir > 0 ? cx - 9 : cx + 5, cy + 4, 5, 1);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#16110e';
+          ctx.fillRect(cx - 5, cy + 1, 11, 4);
           ctx.fillStyle = c.col || '#ebe4d8';
-          ctx.fillRect(cx - 3, cy + 3, 7, 2);
-          ctx.fillStyle = c.sailCol || '#fff9ed';
-          ctx.fillRect(cx, cy - 3, 2, 6);
-          ctx.fillRect(cx + 2, cy - 1, 2, 4);
+          ctx.fillRect(cx - 4, cy + 2, 9, 2);
+          ctx.fillStyle = c.accentCol || '#456b73';
+          ctx.fillRect(cx - 4, cy + 3, 9, 1);
+          // Mast & twin sunlit sails (mainsail + jib)
+          ctx.fillStyle = '#241c18';
+          ctx.fillRect(cx, cy - 6, 1, 8);
+          ctx.fillStyle = c.sailCol || '#fff8de';
+          ctx.fillRect(cx + 1, cy - 5, 2, 6);
+          ctx.fillRect(cx + 3, cy - 3, 2, 4);
+          ctx.fillStyle = '#f5e1be';
+          ctx.fillRect(cx - 2, cy - 3, 2, 4);
         }
       }
     },

@@ -64,17 +64,27 @@
         [ix + 6, iy + ih - 2]
       ]);
 
-      // Faceted vertical rock ledges with sunlit tops and optional moss
-      for (let rx = ix + 8; rx < ix + iw - 14; rx += 18) {
-        const rh = Math.min(ih - 10, 10 + (rx % 12));
-        if (rh <= 2) continue;
+      // Faceted vertical rock ledges with fracture crevices, sunlit tops & dappled moss
+      for (let rx = ix + 6; rx < ix + iw - 12; rx += 14) {
+        const rh = Math.min(ih - 8, 10 + (rx % 13));
+        if (rh <= 3) continue;
         ctx.fillStyle = cliffMid;
-        ctx.fillRect(rx, iy + 8, 14, rh);
+        ctx.fillRect(rx, iy + 7, 11, rh);
+        // Sunlit top & left bevel edge
         ctx.fillStyle = cliffLight;
-        ctx.fillRect(rx, iy + 8, 12, 3);
+        ctx.fillRect(rx, iy + 7, 10, 3);
+        ctx.fillRect(rx, iy + 7, 2, Math.max(3, rh - 2));
+        // Vertical crevice shadow
+        ctx.fillStyle = outline;
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(rx + 11, iy + 8, 1, rh);
+        ctx.fillRect(rx + 3, iy + 11, 7, 1);
+        ctx.globalAlpha = 1;
         if (moss) {
           ctx.fillStyle = moss;
-          ctx.fillRect(rx + 2, iy + 7, 8, 2);
+          ctx.fillRect(rx + 2, iy + 6, 7, 2);
+          ctx.fillStyle = '#8da352';
+          ctx.fillRect(rx + 3, iy + 6, 3, 1);
         }
       }
     },
@@ -188,17 +198,23 @@
       maxY = Math.ceil(maxY);
 
       DrawUtils.clipPoly(ctx, polygon, function () {
-        // Optional deterministic stone tile color variation
+        // Optional deterministic stone tile color variation + subtle sunlit bevel flecks
         if (tileB || tileC) {
           for (let gx = minX; gx < maxX; gx += stepX) {
             for (let gy = minY; gy < maxY; gy += stepY) {
               const h = MathUtils.hash2D(gx, gy);
-              if (tileB && h > 0.66) {
+              if (tileB && h > 0.64) {
                 ctx.fillStyle = tileB;
                 ctx.fillRect(gx, gy, Math.max(2, stepX - 2), Math.max(2, stepY - 2));
-              } else if (tileC && h < 0.25) {
+              } else if (tileC && h < 0.28) {
                 ctx.fillStyle = tileC;
                 ctx.fillRect(gx, gy, Math.max(2, stepX - 4), Math.max(2, stepY - 4));
+              }
+              if (h > 0.84) {
+                ctx.fillStyle = '#e3d5be';
+                ctx.globalAlpha = 0.45;
+                ctx.fillRect(gx + 2, gy + 1, Math.max(2, stepX - 8), 1);
+                ctx.globalAlpha = 1;
               }
             }
           }
@@ -268,16 +284,19 @@
       const bx = Math.round(x2);
       const by = Math.round(y2);
 
-      // Solid left & right stone parapet side walls
-      DrawUtils.drawLineThick(ctx, ax - half - 3, ay, bx - half - 3, by, 7, outline);
-      DrawUtils.drawLineThick(ctx, ax - half - 3, ay, bx - half - 3, by, 4, parapetLeft);
-      DrawUtils.drawLineThick(ctx, ax + half + 3, ay, bx + half + 3, by, 7, outline);
-      DrawUtils.drawLineThick(ctx, ax + half + 3, ay, bx + half + 3, by, 4, parapetRight);
+      // Solid left & right stone parapet side walls with sunlit capstone coping
+      DrawUtils.drawLineThick(ctx, ax - half - 3, ay, bx - half - 3, by, 8, outline);
+      DrawUtils.drawLineThick(ctx, ax - half - 3, ay, bx - half - 3, by, 5, parapetLeft);
+      DrawUtils.drawLineThick(ctx, ax - half - 4, ay - 1, bx - half - 4, by - 1, 1, treadHi);
+      DrawUtils.drawLineThick(ctx, ax + half + 3, ay, bx + half + 3, by, 8, outline);
+      DrawUtils.drawLineThick(ctx, ax + half + 3, ay, bx + half + 3, by, 5, parapetRight);
+      DrawUtils.drawLineThick(ctx, ax + half + 2, ay - 1, bx + half + 2, by - 1, 1, treadA);
 
-      // Stepped stone treads with top sunlit highlight
+      // Stepped stone treads with top sunlit nosing, subtle stone joints & iron center handrail
       for (let i = 0; i < count; i++) {
         const t = i / count;
-        const sx = Math.round(ax + (bx - ax) * t) - half;
+        const cxStep = Math.round(ax + (bx - ax) * t);
+        const sx = cxStep - half;
         const sy = Math.round(ay + (by - ay) * t);
         ctx.fillStyle = outline;
         ctx.fillRect(sx - 1, sy, w + 2, 7);
@@ -285,6 +304,26 @@
         ctx.fillRect(sx, sy + 1, w, 4);
         ctx.fillStyle = treadHi;
         ctx.fillRect(sx, sy + 1, w, 1);
+        // Subtle vertical granite flagstone joints on wider stairs
+        if (w >= 26) {
+          ctx.fillStyle = parapetRight;
+          const jOff = (i & 1) === 0 ? Math.floor(w * 0.33) : Math.floor(w * 0.62);
+          ctx.fillRect(sx + jOff, sy + 2, 1, 3);
+        }
+        // Rhythmic parapet stone bollards
+        if (i % 5 === 0) {
+          ctx.fillStyle = outline;
+          ctx.fillRect(sx - 6, sy - 4, 4, 5);
+          ctx.fillRect(sx + w + 2, sy - 4, 4, 5);
+          ctx.fillStyle = treadHi;
+          ctx.fillRect(sx - 5, sy - 3, 2, 2);
+          ctx.fillRect(sx + w + 3, sy - 3, 2, 2);
+        }
+      }
+      if (w >= 32) {
+        // Center wrought-iron safety handrail down wide staircases
+        DrawUtils.drawLineThick(ctx, ax, ay - 5, bx, by - 5, 2, outline);
+        DrawUtils.drawLineThick(ctx, ax, ay - 6, bx, by - 6, 1, '#948d82');
       }
     },
 
@@ -357,10 +396,17 @@
         ctx.fillRect(px, py - railH, 2, railH + 1);
 
         if (withOrnaments && i < steps) {
+          // Dense colorful love-locks with tiny metallic shackle glints
+          ctx.fillStyle = outline;
+          ctx.fillRect(px + 2, py - Math.max(3, railH - 2), 4, 4);
           ctx.fillStyle = ornamentColors[i % ornamentColors.length];
           ctx.fillRect(px + 2, py - Math.max(3, railH - 3), 3, 3);
+          ctx.fillStyle = '#fff4da';
+          ctx.fillRect(px + 3, py - Math.max(4, railH - 2), 1, 1);
           ctx.fillStyle = ornamentColors[(i + 2) % ornamentColors.length];
-          ctx.fillRect(px + 5, py - Math.max(2, railH - 5), 2, 3);
+          ctx.fillRect(px + 5, py - Math.max(2, railH - 5), 3, 3);
+          ctx.fillStyle = ornamentColors[(i + 4) % ornamentColors.length];
+          ctx.fillRect(px + 3, py - 3, 2, 2);
         }
       }
     },
@@ -395,17 +441,31 @@
           const t = s / steps;
           const cx = Math.round(ax + (bx - ax) * t);
           const cy = Math.round(ay + (by - ay) * t);
+          // Sunlit Joseon parapet capstone & crenel embrasure (여장)
           ctx.fillStyle = wallTop;
-          ctx.fillRect(cx - 3, cy - 7, 7, 3);
-          ctx.fillStyle = wallShadow;
-          ctx.fillRect(cx - 1, cy - 3, 2, 2);
+          ctx.fillRect(cx - 4, cy - 8, 8, 3);
+          ctx.fillStyle = '#ebe0cc';
+          ctx.fillRect(cx - 4, cy - 8, 7, 1);
+          // Arrow-slit embrasure notch
+          if ((s & 1) === 0) {
+            ctx.fillStyle = outline;
+            ctx.fillRect(cx - 1, cy - 5, 2, 2);
+          }
+          // Ashlar granite stone block courses with staggered vertical mortar joints
           ctx.fillStyle = wallMid;
-          ctx.fillRect(cx - 3, cy, 6, 3);
+          ctx.fillRect(cx - 4, cy - 2, 7, 3);
           ctx.fillStyle = wallShadow;
-          ctx.fillRect(cx - 3, cy + 3, 7, 2);
-          if (moss && (s % 4 === 0)) {
+          ctx.fillRect(cx - 4, cy + 1, 8, 2);
+          ctx.fillRect(cx + ((s & 1) ? 0 : -2), cy - 2, 1, 5);
+          ctx.fillStyle = wallFace;
+          ctx.fillRect(cx - 3, cy + 3, 6, 3);
+          ctx.fillStyle = wallShadow;
+          ctx.fillRect(cx - 4, cy + 6, 8, 2);
+          if (moss && (s % 3 === 0)) {
             ctx.fillStyle = moss;
-            ctx.fillRect(cx - 2, cy + 5, 2, 1);
+            ctx.fillRect(cx - 3, cy + 5, 3, 2);
+            ctx.fillStyle = '#8da352';
+            ctx.fillRect(cx - 2, cy + 5, 1, 1);
           }
         }
       }

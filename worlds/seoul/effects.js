@@ -18,6 +18,9 @@
   // Hoisted module-scope hex palettes (Strict Zero-GC inside render loops)
   const FOUNTAIN_COLS = ['#fce2a2', '#a6ebe4', '#f7b2b8', '#dac4f5'];
   const FOUNTAIN_ALPHAS = [0.78, 0.78, 0.78, 0.74];
+  const GLOWSTICK_COLS = ['#ffe08f', '#ff82a8', '#7ef5eb', '#fff8de'];
+  const EQ_COLS = ['#ffe08f', '#ff8a6b', '#7ef5eb', '#ffd06b'];
+  const FESTIVAL_CROWD_X = [488, 496, 504, 512, 520, 528, 536, 544, 552, 574, 598, 610];
 
   const SeoulEffects = {
     _renderBanpoFountainAndSebitseom(ctx, elapsed) {
@@ -88,6 +91,54 @@
         ctx.fillStyle = ((i & 1) === 0) ? '#ffe6a3' : '#f7b294';
         ctx.fillRect(lx, ly, 3, 2);
       }
+
+      // 5. Floating Hangang Riverfront Concert Deck Live Show (x: 468..626, y: 224..264)
+      // Sweeping dual concert beams rising into the sunset sky
+      const swayL = Math.round(Math.sin(elapsed * 2.1) * 18);
+      const swayR = Math.round(Math.cos(elapsed * 1.9) * 18);
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#ffe694';
+      ctx.beginPath();
+      ctx.moveTo(494, 232);
+      ctx.lineTo(476 + swayL, 174);
+      ctx.lineTo(496 + swayL, 174);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#8ef0ec';
+      ctx.beginPath();
+      ctx.moveTo(548, 232);
+      ctx.lineTo(544 + swayR, 174);
+      ctx.lineTo(564 + swayR, 174);
+      ctx.closePath();
+      ctx.fill();
+
+      // Animated pulsing stage LED equalizer bars across backdrop screen (x: 496..546, y: 233..242)
+      ctx.globalAlpha = 0.92;
+      const beat = elapsed * 7.5;
+      for (let b = 0; b < 10; b++) {
+        const bh = 2 + Math.floor((Math.sin(beat + b * 0.9) * 0.5 + 0.5) * 6);
+        ctx.fillStyle = EQ_COLS[b & 3];
+        ctx.fillRect(497 + b * 5, 242 - bh, 3, bh);
+      }
+
+      // Waving cheering audience lightsticks (응원봉) bobbing to the concert beat!
+      const wavePhase = Math.floor(elapsed * 5);
+      for (let i = 0; i < FESTIVAL_CROWD_X.length; i++) {
+        const gx = FESTIVAL_CROWD_X[i];
+        const bob = ((wavePhase + i) & 1);
+        const gy = (i < 9 ? 250 : 251) - bob;
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = GLOWSTICK_COLS[i & 3];
+        ctx.fillRect(gx - 1, gy - 1, 3, 3);
+        ctx.globalAlpha = 1;
+        ctx.fillRect(gx, gy, 1, 2);
+      }
+
+      // Gentle rhythmic stage glow reflection rippling on river right below the deck
+      const glowPulse = 0.22 + 0.10 * Math.sin(elapsed * 4.2);
+      ColorUtils.fillRectAlpha(ctx, 488, 266, 68, 4, '#ffe08f', glowPulse);
+      ColorUtils.fillRectAlpha(ctx, 502, 270, 42, 2, '#8ef0ec', glowPulse * 0.8);
       ctx.globalAlpha = 1;
     },
 
@@ -121,12 +172,40 @@
     },
 
     _renderSpringAndCats(ctx, elapsed, cfg) {
-      // Animated trickling mineral spring water
+      // Animated trickling mineral spring water inside Namsan Park
       const drop = Math.floor(elapsed * 9) % 5;
       ctx.fillStyle = '#9be0e0';
-      ctx.fillRect(136, 611 + drop, 2, 4);
+      ctx.fillRect(280, 639 + drop, 2, 4);
       ctx.fillStyle = '#e3f7f7';
-      ctx.fillRect(134, 619, 6, 1);
+      ctx.fillRect(278, 647, 6, 1);
+
+      // Animated shimmering ripples flowing down the Namsan Park Brook (남산공원 냇가)
+      ctx.fillStyle = '#e8f9fa';
+      ctx.globalAlpha = 0.72;
+      for (let r = 0; r < 6; r++) {
+        const t = (elapsed * 0.45 + r * 0.167) % 1;
+        const ry = Math.round(472 + t * 238);
+        const rx = Math.round(322 - Math.sin(t * 3.14) * 16 + ((r & 1) ? 2 : -2));
+        // Skip under the wooden footbridge (y: 593..608)
+        if (ry >= 592 && ry <= 609) continue;
+        ctx.fillRect(rx, ry, 2, 3);
+      }
+      ctx.globalAlpha = 1;
+
+      // Live animated Badminton Shuttlecock arcing gracefully over the Namsan Park Court net!
+      const rally = (elapsed * 1.15) % 2;
+      const frac = rally < 1 ? rally : (2 - rally);
+      const sx = Math.round(402 + frac * 54);
+      const arcH = Math.round(Math.sin(frac * Math.PI) * 16);
+      const sy = 656 - arcH;
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = '#140e0a';
+      ctx.fillRect(sx, 663, 2, 1); // ground shadow
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#16110e';
+      ctx.fillRect(sx - 1, sy - 1, 4, 4);
+      ctx.fillStyle = '#fffbf0';
+      ctx.fillRect(sx, sy, 2, 2);
 
       // Two pixel street cats with swaying tails
       const cats = cfg.cats;

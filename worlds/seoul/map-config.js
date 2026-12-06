@@ -234,8 +234,8 @@
       { id: 'bench_1',           label: 'Plaza Bench',           x: 496,  y: 432, w: 24,  h: 12 },
       { id: 'bench_2',           label: 'Plaza Bench',           x: 594,  y: 382, w: 24,  h: 12 },
       { id: 'bench_3',           label: 'Plaza Bench',           x: 692,  y: 332, w: 24,  h: 12 },
-      { id: 'mineral_spring_c',  label: 'Mineral Spring',        x: 112,  y: 608, w: 34,  h: 18 },
-      { id: 'outdoor_gym_c',     label: 'Outdoor Gym Bars',      x: 158,  y: 610, w: 34,  h: 14 },
+      { id: 'mineral_spring_c',  label: 'Mineral Spring',        x: 256,  y: 636, w: 34,  h: 18 },
+      { id: 'outdoor_gym_c',     label: 'Outdoor Gym Bars',      x: 244,  y: 676, w: 34,  h: 14 },
       { id: 'bus_shelter_c',     label: 'Bus Stop Shelter',      x: 410,  y: 536, w: 88,  h: 18 }
     ],
 
@@ -262,8 +262,8 @@
       { id: 'lock_tree_2',   type: 'lockTree',         x: 494,  y: 472, yBase: 502 },
       { id: 'telescope_1',   type: 'telescope',        x: 472,  y: 454, yBase: 476 },
       { id: 'telescope_2',   type: 'telescope',        x: 544,  y: 408, yBase: 430 },
-      { id: 'spring_prop',   type: 'mineralSpring',    x: 108,  y: 588, yBase: 628 },
-      { id: 'gym_prop',      type: 'outdoorGym',       x: 154,  y: 592, yBase: 626 },
+      { id: 'spring_prop',   type: 'mineralSpring',    x: 252,  y: 616, yBase: 656 },
+      { id: 'gym_prop',      type: 'outdoorGym',       x: 240,  y: 658, yBase: 692 },
       { id: 'guitar_case',   type: 'guitarCase',       x: 658,  y: 494, yBase: 504 },
       { id: 'bus_shelter',   type: 'busShelter',       x: 404,  y: 510, yBase: 554 }
     ],
@@ -599,14 +599,14 @@
       { id: 'npc_step_5', skin: 8, x: 904, y: 586, dir: 'left',  speed: 0, waypoints: [{ x: 904, y: 586 }], pauseTime: 5 },
       { id: 'npc_step_6', skin: 3, x: 938, y: 574, dir: 'down',  speed: 24, waypoints: [{ x: 938, y: 574 }, { x: 966, y: 588 }, { x: 922, y: 592 }], pauseTime: 2.6 },
       { id: 'npc_step_7', skin: 4, x: 956, y: 558, dir: 'left',  speed: 0, waypoints: [{ x: 956, y: 558 }], pauseTime: 5 },
-      // +10 Hikers Climbing Up Namsan Scenic Trails & Stairs!
-      { id: 'npc_trail_1',  skin: 4, x: 230, y: 694, dir: 'up', speed: 34, waypoints: [{ x: 230, y: 694 }, { x: 282, y: 626 }, { x: 268, y: 544 }, { x: 304, y: 468 }, { x: 364, y: 414 }, { x: 424, y: 464 }], pauseTime: 1.2 },
-      { id: 'npc_trail_2',  skin: 1, x: 268, y: 650, dir: 'up', speed: 30, waypoints: [{ x: 268, y: 650 }, { x: 274, y: 548 }, { x: 312, y: 462 }, { x: 358, y: 418 }], pauseTime: 1.5 },
-      { id: 'npc_trail_3',  skin: 5, x: 282, y: 596, dir: 'up', speed: 32, waypoints: [{ x: 282, y: 596 }, { x: 298, y: 472 }, { x: 368, y: 416 }, { x: 428, y: 468 }], pauseTime: 1.4 },
-      { id: 'npc_trail_4',  skin: 2, x: 266, y: 518, dir: 'up', speed: 35, waypoints: [{ x: 266, y: 518 }, { x: 356, y: 412 }, { x: 432, y: 468 }, { x: 306, y: 468 }], pauseTime: 1.3 },
-      { id: 'npc_trail_5',  skin: 7, x: 326, y: 444, dir: 'up', speed: 29, waypoints: [{ x: 326, y: 444 }, { x: 366, y: 412 }, { x: 440, y: 470 }, { x: 294, y: 476 }], pauseTime: 1.6 },
-      { id: 'npc_trail_6',  skin: 3, x: 386, y: 432, dir: 'right', speed: 31, waypoints: [{ x: 386, y: 432 }, { x: 446, y: 472 }, { x: 354, y: 412 }], pauseTime: 1.5 },
-      { id: 'npc_trail_7',  skin: 8, x: 214, y: 646, dir: 'right', speed: 28, waypoints: [{ x: 214, y: 646 }, { x: 266, y: 644 }, { x: 272, y: 552 }, { x: 156, y: 646 }], pauseTime: 1.8 },
+      // +10 Hikers & Park Strollers Walking Namsan Park Trails, Library & Stairs!
+      { id: 'npc_trail_1',  skin: 4, x: 246, y: 702, dir: 'up',    speed: 32, waypoints: [{ x: 246, y: 702 }, { x: 274, y: 644 }, { x: 292, y: 602 }, { x: 330, y: 564 }, { x: 346, y: 468 }], pauseTime: 1.4 },
+      { id: 'npc_trail_2',  skin: 1, x: 288, y: 604, dir: 'right', speed: 28, waypoints: [{ x: 288, y: 604 }, { x: 348, y: 618 }, { x: 432, y: 624 }, { x: 496, y: 638 }], pauseTime: 1.8 },
+      { id: 'npc_trail_3',  skin: 5, x: 356, y: 622, dir: 'down',  speed: 26, waypoints: [{ x: 356, y: 622 }, { x: 356, y: 692 }, { x: 332, y: 712 }, { x: 356, y: 622 }], pauseTime: 1.6 },
+      { id: 'npc_trail_4',  skin: 2, x: 332, y: 554, dir: 'up',    speed: 30, waypoints: [{ x: 332, y: 554 }, { x: 346, y: 466 }, { x: 386, y: 462 }, { x: 346, y: 466 }], pauseTime: 1.5 },
+      { id: 'npc_trail_5',  skin: 7, x: 422, y: 622, dir: 'down',  speed: 0,  waypoints: [{ x: 422, y: 622 }], pauseTime: 4.0 },
+      { id: 'npc_trail_6',  skin: 3, x: 386, y: 462, dir: 'right', speed: 28, waypoints: [{ x: 386, y: 462 }, { x: 418, y: 472 }, { x: 352, y: 462 }], pauseTime: 1.8 },
+      { id: 'npc_trail_7',  skin: 8, x: 282, y: 658, dir: 'right', speed: 26, waypoints: [{ x: 282, y: 658 }, { x: 292, y: 604 }, { x: 342, y: 616 }, { x: 274, y: 658 }], pauseTime: 2.0 },
       { id: 'npc_trail_8',  skin: 4, x: 604, y: 696, dir: 'up', speed: 32, waypoints: [{ x: 604, y: 696 }, { x: 682, y: 598 }, { x: 634, y: 654 }], pauseTime: 1.4 },
       { id: 'npc_trail_9',  skin: 5, x: 644, y: 644, dir: 'up', speed: 30, waypoints: [{ x: 644, y: 644 }, { x: 686, y: 596 }, { x: 596, y: 698 }], pauseTime: 1.5 },
       { id: 'npc_trail_10', skin: 1, x: 1044, y: 692, dir: 'up', speed: 33, waypoints: [{ x: 1044, y: 692 }, { x: 970, y: 586 }, { x: 1014, y: 650 }], pauseTime: 1.4 }
@@ -647,14 +647,14 @@
       { x: 540, y: 356, dir: -1, speed: 13.0, col: '#f2e4c4' }
     ],
     stoneLanterns: [
-      { x: 244, y: 536 },
-      { x: 262, y: 616 },
-      { x: 332, y: 408 },
-      { x: 114, y: 658 }
+      { x: 286, y: 582 },
+      { x: 344, y: 642 },
+      { x: 382, y: 458 },
+      { x: 266, y: 668 }
     ],
     cats: [
-      { x: 248, y: 584, col: '#c98a4b', stripe: '#6e4320' },
-      { x: 118, y: 628, col: '#dfd5c5', stripe: '#6e6358' }
+      { x: 284, y: 616, col: '#c98a4b', stripe: '#6e4320' },
+      { x: 360, y: 626, col: '#dfd5c5', stripe: '#6e6358' }
     ],
     plane: { x: 90, y: 42, speed: 11.5 },
 
@@ -701,15 +701,27 @@
       {
         tag: 'road',
         polygon: [
-          [336, 720], [368, 636], [404, 592], [472, 578],
-          [540, 590], [568, 646], [550, 720], [516, 720],
-          [534, 650], [514, 616], [472, 608], [430, 618],
-          [402, 654], [374, 720]
+          [314, 424], [356, 412], [382, 456], [386, 546],
+          [402, 574], [546, 588], [574, 650], [556, 720],
+          [514, 720], [532, 654], [514, 618], [412, 616],
+          [356, 608], [334, 558], [338, 496], [334, 454]
         ]
       },
       {
         tag: 'building',
-        polygon: [[0, 424], [292, 424], [250, 492], [202, 522], [134, 532], [0, 516]]
+        polygon: [[0, 424], [292, 424], [286, 514], [264, 586], [234, 636], [134, 646], [0, 598]]
+      },
+      {
+        tag: 'road',
+        polygon: [
+          [0, 588], [120, 636], [192, 640], [236, 612], [292, 486],
+          [372, 380], [504, 344], [504, 372], [386, 408], [316, 500],
+          [260, 634], [194, 668], [112, 664], [0, 618]
+        ]
+      },
+      {
+        tag: 'building',
+        rect: [378, 398, 86, 62]
       }
     ],
 
@@ -727,47 +739,92 @@
       ],
 
       pathVehicles: [
+        // Sowol-ro Seoul Blue Trunk Bus ('B' 간선버스 — driving full south-curved Sowol-ro)
         {
-          style: 'shuttle',
+          style: 'bus',
+          compact: true,
           count: 1,
-          speed: 0.065,
-          useSegmentSampling: true,
-          points: [[0, 602], [64, 608], [130, 594], [184, 548], [230, 504], [276, 466], [308, 444]],
-          color: '#e6c04c',
-          colorSecondary: '#4e7a48',
-          windowColor: '#8ec2c4',
-          headlightColor: '#fff3b8'
+          speed: 0.036,
+          useSegmentSampling: false,
+          points: [
+            [0, 602], [54, 624], [118, 650], [192, 654], [246, 622],
+            [278, 558], [304, 492], [338, 428], [376, 394], [432, 368], [496, 358]
+          ],
+          color: '#2f6ea8',
+          roofHighlight: '#5596d4',
+          lowerShade: '#1d4a75',
+          roofPodColor: '#ebe4d5',
+          roofPodHighlight: '#fffbf0',
+          badgeLetter: 'B',
+          badgeBg: '#f5f0e4',
+          plateColor: '#e6b842',
+          windowColor: '#fae09e',
+          windshieldColor: '#8ec2c4',
+          headlightColor: '#fff8de'
+        },
+        // Sowol-ro oncoming Seoul Blue Trunk Bus heading downhill
+        {
+          style: 'bus',
+          compact: true,
+          count: 1,
+          speed: 0.033,
+          phaseOffset: 0.52,
+          reverse: true,
+          useSegmentSampling: false,
+          points: [
+            [0, 602], [54, 624], [118, 650], [192, 654], [246, 622],
+            [278, 558], [304, 492], [338, 428], [376, 394], [432, 368], [496, 358]
+          ],
+          color: '#2f6ea8',
+          roofHighlight: '#5596d4',
+          lowerShade: '#1d4a75',
+          roofPodColor: '#ebe4d5',
+          roofPodHighlight: '#fffbf0',
+          badgeLetter: 'B',
+          badgeBg: '#f5f0e4',
+          plateColor: '#e6b842',
+          windowColor: '#fae09e',
+          windshieldColor: '#8ec2c4',
+          headlightColor: '#fff8de'
         },
         {
           style: 'car',
-          count: 2,
-          speed: 0.095,
-          spacing: 0.48,
+          count: 1,
+          speed: 0.058,
+          phaseOffset: 0.22,
           reverse: true,
-          useSegmentSampling: true,
-          points: [[0, 602], [64, 608], [130, 594], [184, 548], [230, 504], [276, 466], [308, 444]],
+          useSegmentSampling: false,
+          points: [
+            [0, 602], [54, 624], [118, 650], [192, 654], [246, 622],
+            [278, 558], [304, 492], [338, 428], [376, 394], [432, 368], [496, 358]
+          ],
           colors: ['#c9644f', '#d6cbb8'],
           headlightColor: '#ffe599'
         },
+        // Namsan Circular Road — Seoul Green Bus ('G' 순환버스) descending from Sowol-ro past Bus Stop
         {
           style: 'bus',
           count: 2,
-          duration: 16,
+          duration: 18,
           spacing: 0.5,
-          useSegmentSampling: true,
-          stopWindow: [0.38, 0.58],
-          stopAt: 0.5,
+          useSegmentSampling: false,
+          stopWindow: [0.48, 0.64],
+          stopAt: 0.606,
           points: [
-            [356, 720], [386, 648], [418, 606], [472, 594],
-            [528, 604], [552, 650], [534, 720]
+            [340, 424], [358, 454], [362, 502], [356, 552],
+            [374, 588], [418, 594], [472, 594], [530, 606], [552, 654], [534, 720]
           ],
-          color: '#ecc858',
-          colorSecondary: '#4c7d46',
-          roofHighlight: '#fae08c',
-          lowerShade: '#365c32',
+          color: '#388e3c',
+          roofHighlight: '#62bd5c',
+          lowerShade: '#215c27',
+          roofPodColor: '#48a346',
+          roofPodHighlight: '#7ad46e',
+          badgeLetter: 'G',
+          badgeBg: '#f5f0e4',
+          plateColor: '#e6b842',
           windowColor: '#f7e1a1',
           windshieldColor: '#8ec2c4',
-          headlightColor: '#fff5bd'
+          headlightColor: '#fff8de'
         }
       ],
 
@@ -899,13 +956,37 @@
       ],
 
       watercraft: [
-        { type: 'yacht',   x: 164, y: 262, dir: 1,  speed: 4.2,  minX: 110, maxX: 280 },
-        { type: 'yacht',   x: 418, y: 272, dir: 1,  speed: 3.8,  minX: 350, maxX: 580 },
-        { type: 'yacht',   x: 536, y: 294, dir: -1, speed: 4.5,  minX: 360, maxX: 610 },
-        { type: 'cyclist', x: 40,  y: 355, dir: 1,  speed: 14.0, minX: 0,   maxX: 580, col: '#e8c468' },
-        { type: 'cyclist', x: 220, y: 356, dir: -1, speed: 12.5, minX: 0,   maxX: 580, col: '#d96f5b' },
-        { type: 'cyclist', x: 390, y: 355, dir: 1,  speed: 15.2, minX: 0,   maxX: 580, col: '#7ec4c0' },
-        { type: 'cyclist', x: 540, y: 356, dir: -1, speed: 13.0, minX: 0,   maxX: 580, col: '#f2e4c4' }
+        // Classic Sailboats / Yachts (in open Han River lanes, clear of floating festival deck)
+        { type: 'yacht',       x: 62,  y: 258, dir: 1,  speed: 3.6,  minX: 18,  maxX: 118, col: '#ebe4d8', accentCol: '#456b73' },
+        { type: 'yacht',       x: 404, y: 274, dir: 1,  speed: 3.8,  minX: 358, maxX: 462, col: '#ebe4d8', accentCol: '#bd4e3a' },
+        { type: 'yacht',       x: 562, y: 282, dir: -1, speed: 4.2,  minX: 498, maxX: 642, col: '#f5e1be', accentCol: '#5eb0b5' },
+
+        // Iconic Han River Pedal Duck Boats (오리배 — 5 boats across Sebitseom & Banpo bays)
+        { type: 'duckBoat',    x: 168, y: 318, dir: 1,  speed: 3.2,  minX: 132, maxX: 284, col: '#f7f0dc', shadeCol: '#cfc4ab', accentCol: '#e06a3b', riderCol: '#d96452', riderCol2: '#5eb0b5' },
+        { type: 'duckBoat',    x: 248, y: 332, dir: -1, speed: 2.9,  minX: 132, maxX: 280, col: '#fae08c', shadeCol: '#d6ae4b', accentCol: '#d95830', riderCol: '#456b73', riderCol2: '#f2e0c2' },
+        { type: 'duckBoat',    x: 364, y: 318, dir: 1,  speed: 3.4,  minX: 332, maxX: 558, col: '#f7f0dc', shadeCol: '#cfc4ab', accentCol: '#e06a3b', riderCol: '#e8c468', riderCol2: '#d96452' },
+        { type: 'duckBoat',    x: 534, y: 298, dir: -1, speed: 3.1,  minX: 498, maxX: 636, col: '#fae08c', shadeCol: '#d6ae4b', accentCol: '#d95830', riderCol: '#5eb0b5', riderCol2: '#f2e0c2' },
+        { type: 'duckBoat',    x: 472, y: 332, dir: -1, speed: 3.0,  minX: 332, maxX: 540, col: '#f7f0dc', shadeCol: '#cfc4ab', accentCol: '#e06a3b', riderCol: '#c97892', riderCol2: '#82a358' },
+
+        // Water-Leisure Enthusiasts: Kayaks, Stand-Up Paddleboards (SUP), Windsurfers & Jet Ski
+        { type: 'kayak',       x: 42,  y: 326, dir: 1,  speed: 6.2,  minX: 16,  maxX: 92,  col: '#d96452', riderCol: '#e8c468' },
+        { type: 'kayak',       x: 212, y: 310, dir: -1, speed: 5.8,  minX: 134, maxX: 288, col: '#e8b84c', riderCol: '#456b73' },
+        { type: 'kayak',       x: 416, y: 325, dir: 1,  speed: 6.4,  minX: 330, maxX: 548, col: '#5eb0b5', riderCol: '#d96452' },
+
+        { type: 'paddleboard', x: 74,  y: 339, dir: -1, speed: 3.5,  minX: 16,  maxX: 90,  col: '#5eb0b5', riderCol: '#f5e1be' },
+        { type: 'paddleboard', x: 196, y: 338, dir: 1,  speed: 3.8,  minX: 132, maxX: 280, col: '#d96452', riderCol: '#ffe08f' },
+        { type: 'paddleboard', x: 572, y: 312, dir: -1, speed: 3.6,  minX: 498, maxX: 622, col: '#e8c468', riderCol: '#456b73' },
+
+        { type: 'windsurf',    x: 476, y: 276, dir: 1,  speed: 9.2,  minX: 368, maxX: 616, col: '#e8c468', sailCol: '#fff4da', accentCol: '#d96452', riderCol: '#2d4652' },
+        { type: 'windsurf',    x: 598, y: 290, dir: -1, speed: 8.6,  minX: 500, maxX: 646, col: '#5eb0b5', sailCol: '#fae09e', accentCol: '#456b73', riderCol: '#bd4e3a' },
+
+        { type: 'jetSki',      x: 520, y: 271, dir: 1,  speed: 14.5, minX: 368, maxX: 626, col: '#f5e1be', accentCol: '#bd4e3a', riderCol: '#e8c468' },
+
+        // Hangang Park Riverside Cyclists
+        { type: 'cyclist',     x: 40,  y: 355, dir: 1,  speed: 14.0, minX: 0,   maxX: 580, col: '#e8c468' },
+        { type: 'cyclist',     x: 220, y: 356, dir: -1, speed: 12.5, minX: 0,   maxX: 580, col: '#d96f5b' },
+        { type: 'cyclist',     x: 390, y: 355, dir: 1,  speed: 15.2, minX: 0,   maxX: 580, col: '#7ec4c0' },
+        { type: 'cyclist',     x: 540, y: 356, dir: -1, speed: 13.0, minX: 0,   maxX: 580, col: '#f2e4c4' }
       ],
 
       fireworks: [
@@ -972,11 +1053,11 @@
         { x: 846,  y: 514, w: 16, h: 14, baseAlpha: 0.20, amp: 0.08, speed: 4.0, phase: 8.5 },
         { x: 988,  y: 442, w: 16, h: 14, baseAlpha: 0.20, amp: 0.08, speed: 4.0, phase: 10.2 },
         { x: 1138, y: 356, w: 16, h: 14, baseAlpha: 0.20, amp: 0.08, speed: 4.0, phase: 11.9 },
-        // 4 Fortress & Mineral Spring Stone Lanterns
-        { x: 244, y: 532, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 0.0, innerCol: false },
-        { x: 262, y: 612, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 2.1, innerCol: false },
-        { x: 332, y: 404, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 4.2, innerCol: false },
-        { x: 114, y: 654, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 6.3, innerCol: false }
+        // 4 Namsan Park, Namsan Library & Mineral Spring Stone Lanterns
+        { x: 286, y: 578, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 0.0, innerCol: false },
+        { x: 344, y: 638, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 2.1, innerCol: false },
+        { x: 382, y: 454, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 4.2, innerCol: false },
+        { x: 266, y: 664, w: 11, h: 9, baseAlpha: 0.20, amp: 0.07, speed: 3.8, phase: 6.3, innerCol: false }
       ]
     }
   };

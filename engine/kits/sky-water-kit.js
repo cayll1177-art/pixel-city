@@ -145,8 +145,21 @@
             ctx,
             Math.round(c.x + lb.ox * s - 2),
             Math.round(c.y + lb.oy * s - 2),
-            Math.max(2, Math.round(lb.rx * s * 0.72)),
-            Math.max(2, Math.round(lb.ry * s * 0.62))
+            Math.max(2, Math.round(lb.rx * s * 0.74)),
+            Math.max(2, Math.round(lb.ry * s * 0.64))
+          );
+        }
+
+        // Layer 4: crisp top-left golden-cream crown specular rim
+        ctx.fillStyle = '#fffbf0';
+        for (let k = 1; k < CLOUD_LOBES.length - 1; k++) {
+          const lb = CLOUD_LOBES[k];
+          DrawUtils.fillPixelEllipse(
+            ctx,
+            Math.round(c.x + lb.ox * s - 5),
+            Math.round(c.y + lb.oy * s - 5),
+            Math.max(2, Math.round(lb.rx * s * 0.42)),
+            Math.max(1, Math.round(lb.ry * s * 0.34))
           );
         }
       }

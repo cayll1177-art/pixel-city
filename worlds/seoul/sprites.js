@@ -1,6 +1,7 @@
 /* ==========================================================================
    World Pack: Seoul / Namsan — sprites.js
-   Cached Offscreen Pixel Sprites (Palgakjeong, 24H Store, Bus Shelter, SeoulDal)
+   High-Detail Cached Offscreen Pixel Sprites (Palgakjeong, 24H Store,
+   Boutique Mini-Stores, Snack Kiosk, Beacon Mounds, Bus Shelter, SeoulDal)
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -13,39 +14,58 @@
     _buildCableCar() {
       const { canvas, ctx } = this.createOffscreen(36, 34);
       const p = MAP_CONFIG.palette;
+      // Overhead steel trolley bogie with pulley wheels & suspension arm
       ctx.fillStyle = p.outline;
-      ctx.fillRect(12, 0, 12, 3);
-      ctx.fillRect(16, 2, 4, 10);
+      ctx.fillRect(11, 0, 14, 4);
+      ctx.fillRect(16, 3, 4, 9);
       ctx.fillStyle = '#9aaeb0';
-      ctx.fillRect(13, 1, 10, 1);
-      ctx.fillRect(17, 3, 2, 8);
+      ctx.fillRect(12, 1, 12, 2);
+      ctx.fillRect(17, 4, 2, 7);
+      ctx.fillStyle = '#243036';
+      ctx.fillRect(13, 1, 2, 2);
+      ctx.fillRect(21, 1, 2, 2);
 
+      // Cabin outer frame
       ctx.fillStyle = p.outline;
       ctx.fillRect(4, 11, 28, 21);
       ctx.fillRect(5, 10, 26, 23);
 
+      // Sloped cabin roof & ventilation louver
       ctx.fillStyle = p.cableCarTop;
       ctx.fillRect(6, 12, 24, 5);
-      ctx.fillStyle = '#4c6d7a';
+      ctx.fillStyle = '#5c7f8c';
       ctx.fillRect(7, 12, 22, 2);
+      ctx.fillStyle = '#d4cab6';
+      ctx.fillRect(13, 11, 10, 1);
 
-      ctx.fillStyle = '#334e57';
+      // Panoramic cabin glass with warm interior glow, passenger silhouettes & glass sheen
+      ctx.fillStyle = '#294047';
       ctx.fillRect(6, 17, 24, 7);
-      ctx.fillStyle = '#8ec2c4';
-      ctx.fillRect(7, 18, 5, 5);
-      ctx.fillRect(14, 18, 8, 5);
-      ctx.fillRect(24, 18, 5, 5);
-      ctx.fillStyle = '#f2d99b';
-      ctx.fillRect(8, 20, 3, 2);
-      ctx.fillRect(16, 20, 4, 2);
-      ctx.fillRect(25, 20, 3, 2);
+      const panes = [[7, 5], [14, 8], [24, 5]];
+      for (let i = 0; i < panes.length; i++) {
+        const px = panes[i][0];
+        const pw = panes[i][1];
+        ctx.fillStyle = '#7ba8ab';
+        ctx.fillRect(px, 18, pw, 5);
+        ctx.fillStyle = '#fae09e';
+        ctx.fillRect(px + 1, 20, pw - 2, 3);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(px, 18, 2, 1); // specular glint
+        // Tiny silhouetted passenger head
+        ctx.fillStyle = '#332820';
+        ctx.fillRect(px + Math.floor(pw * 0.5) - 1, 20, 2, 3);
+      }
 
+      // Warm golden-amber lower hull with trim stripe & front headlight
       ctx.fillStyle = p.cableCarBody;
       ctx.fillRect(6, 24, 24, 6);
-      ctx.fillStyle = '#f0b873';
+      ctx.fillStyle = '#f5c782';
       ctx.fillRect(6, 24, 24, 2);
       ctx.fillStyle = p.cableCarAccent;
       ctx.fillRect(6, 29, 24, 2);
+      ctx.fillStyle = '#fff8de';
+      ctx.fillRect(7, 26, 2, 2);
+      ctx.fillRect(27, 26, 2, 2);
       this.cableCar = canvas;
     },
 
@@ -57,39 +77,34 @@
       const p = MAP_CONFIG.palette;
       const cx = 38, cy = 32, r = 29;
 
-      // 1. Spherical balloon envelope with warm sunset shading
+      // 1. Spherical balloon envelope with warm sunset shading & subtle vertical seam ribs
       ctx.fillStyle = p.outline;
       DrawUtils.fillPixelDisc1px(ctx, cx, cy, r + 1);
-      ctx.fillStyle = '#c7bfb0'; // shaded lower-right side
+      ctx.fillStyle = '#c7bfb0';
       DrawUtils.fillPixelDisc1px(ctx, cx, cy, r);
-      ctx.fillStyle = '#e8e0cf'; // mid ivory body
+      ctx.fillStyle = '#e8e0cf';
       DrawUtils.fillPixelDisc1px(ctx, cx - 2, cy - 2, r - 2);
-      ctx.fillStyle = '#f7f1e3'; // sunlit cream-white face
+      ctx.fillStyle = '#f7f1e3';
       DrawUtils.fillPixelDisc1px(ctx, cx - 5, cy - 5, r - 6);
-      ctx.fillStyle = '#fffbf0'; // bright sunset specular glow
+      ctx.fillStyle = '#fffbf0';
       DrawUtils.fillPixelDisc1px(ctx, cx - 10, cy - 11, 10);
 
-      // Subtle golden-ochre heart & smiley motifs around lower balloon (matching reference!)
+      // Subtle golden-ochre heart & smiley motifs around lower balloon
       ctx.fillStyle = '#d4a342';
-      // Left yellow heart
       ctx.fillRect(19, 38, 2, 2); ctx.fillRect(23, 38, 2, 2);
       ctx.fillRect(18, 40, 8, 2); ctx.fillRect(20, 42, 4, 2); ctx.fillRect(21, 44, 2, 1);
-      // Right yellow smiley
       ctx.fillRect(50, 39, 1, 3); ctx.fillRect(53, 39, 1, 3);
       ctx.fillRect(49, 43, 6, 1); ctx.fillRect(50, 44, 4, 1);
 
       // 2. Crisp Pixel Text: "SEOUL" (top row) & "MY SOUL" (second row) via shared PixelFont
       const customGlyphs = {
-        O: ['.###.', '#...#', '#...#', '.#.#.', '..#..'], // heart-shaped O
-        Y: ['###', '###', '.#.', '...', '.#.']            // iconic '!' Y from SEOUL MY SOUL
+        O: ['.###.', '#...#', '#...#', '.#.#.', '..#..'],
+        Y: ['###', '###', '.#.', '...', '.#.']
       };
       const ink = '#1c1816';
-      // Row 1: S E O(heart) U L (centered around x=38, y=15)
       PixelFont.drawText(ctx, 'SE', 24, 15, { scale: 1, gap: 1, color: ink });
       PixelFont.drawGlyph(ctx, customGlyphs.O, 34, 15, 1, '#b84a3c');
       PixelFont.drawText(ctx, 'UL', 40, 15, { scale: 1, gap: 1, color: ink });
-
-      // Row 2: M Y(!)  S O U L (centered around x=38, y=23)
       PixelFont.drawText(ctx, 'MY', 18, 23, { scale: 1, gap: 1, color: ink, customGlyphs: customGlyphs });
       PixelFont.drawText(ctx, 'SOUL', 31, 23, { scale: 1, gap: 1, color: ink, customGlyphs: customGlyphs });
 
@@ -103,7 +118,6 @@
         ctx.lineTo(ropes[i][2], ropes[i][3]);
         ctx.stroke();
       }
-      // Tether line descending faintly below basket
       ctx.strokeStyle = 'rgba(42, 36, 32, 0.35)';
       ctx.beginPath();
       ctx.moveTo(cx, 88); ctx.lineTo(cx, 95);
@@ -112,73 +126,87 @@
       // 4. Open-Air Circular Dark-Steel Gondola Basket (y: 74..88)
       ctx.fillStyle = p.outline;
       ctx.fillRect(25, 74, 26, 13);
-      ctx.fillStyle = '#4a5659'; // wire mesh upper railing
+      ctx.fillStyle = '#4a5659';
       ctx.fillRect(26, 75, 24, 6);
       ctx.fillStyle = '#8fa8ab';
       for (let mx = 28; mx < 49; mx += 4) ctx.fillRect(mx, 76, 2, 4);
-      // Tiny passenger silhouettes inside gondola
       ctx.fillStyle = '#e8c488';
       ctx.fillRect(30, 77, 2, 3);
       ctx.fillRect(37, 77, 2, 3);
       ctx.fillRect(43, 77, 2, 3);
-      // Dark steel lower gondola ring
       ctx.fillStyle = '#1f2326';
       ctx.fillRect(26, 81, 24, 5);
       ctx.fillStyle = '#d4c6b0';
-      ctx.fillRect(34, 83, 8, 1); // tiny banner text on gondola
+      ctx.fillRect(34, 83, 8, 1);
 
       this.seoulDal = canvas;
     },
 
     _buildProps() {
       const p = MAP_CONFIG.palette;
+      const arch = PixelCity.ArchKit;
 
-      // 1. Deep-Detail Palgakjeong (Octagonal Pavilion) — 104x96 with cast sunset shadow
+      // 1. Deep-Detail Palgakjeong (Octagonal Pavilion) — 112x98 with glowing interior lantern & Dancheong
       {
         const { canvas, ctx } = this.createOffscreen(112, 98);
         // Directional sunset shadow stretching lower-right
-        ctx.fillStyle = 'rgba(22, 15, 11, 0.28)';
+        ctx.fillStyle = 'rgba(22, 15, 11, 0.30)';
         ctx.fillRect(16, 84, 92, 11);
         ctx.fillRect(28, 78, 82, 12);
 
+        // Two-tier carved granite foundation stylobate with ashlar joints
         ctx.fillStyle = p.outline;
         ctx.fillRect(12, 76, 80, 14);
         ctx.fillRect(16, 71, 72, 7);
         ctx.fillStyle = '#7c7062';
         ctx.fillRect(14, 78, 76, 10);
-        ctx.fillStyle = '#a89a87';
+        ctx.fillStyle = '#b0a28f';
         ctx.fillRect(14, 78, 76, 3);
-        ctx.fillStyle = '#5c5247';
-        for (let sx = 22; sx < 84; sx += 10) ctx.fillRect(sx, 79, 1, 9);
-        ctx.fillStyle = '#c4b59f';
+        ctx.fillStyle = '#52493f';
+        for (let sx = 22; sx < 84; sx += 9) ctx.fillRect(sx, 79, 1, 9);
+        ctx.fillRect(14, 83, 76, 1);
+        ctx.fillStyle = '#c9baa3';
         ctx.fillRect(18, 73, 68, 6);
-        ctx.fillStyle = '#ded0ba';
+        ctx.fillStyle = '#e6d8c0';
         ctx.fillRect(20, 73, 64, 2);
 
+        // Grand center stone staircase with carved side cheek-stones (소맷돌)
         ctx.fillStyle = p.outline;
         ctx.fillRect(38, 78, 28, 14);
         ctx.fillStyle = '#9e907e';
         ctx.fillRect(39, 79, 3, 12);
         ctx.fillRect(62, 79, 3, 12);
-        ctx.fillStyle = '#d6c7b0';
-        ctx.fillRect(42, 79, 20, 3);
-        ctx.fillStyle = '#b8a892';
-        ctx.fillRect(42, 83, 20, 3);
-        ctx.fillStyle = '#998a77';
-        ctx.fillRect(42, 87, 20, 3);
+        ctx.fillStyle = '#e3d5be';
+        ctx.fillRect(39, 79, 3, 2);
+        ctx.fillRect(62, 79, 3, 2);
+        ctx.fillStyle = '#dfd0b8'; ctx.fillRect(42, 79, 20, 3);
+        ctx.fillStyle = '#c4b39b'; ctx.fillRect(42, 83, 20, 3);
+        ctx.fillStyle = '#a3937e'; ctx.fillRect(42, 87, 20, 3);
 
+        // Warm lit interior pavilion chamber with hanging Korean lantern (청사초롱)
         ctx.fillStyle = '#241711';
         ctx.fillRect(20, 48, 64, 26);
-        ctx.fillStyle = '#3d2219';
-        ctx.fillRect(34, 52, 4, 21);
-        ctx.fillRect(66, 52, 4, 21);
+        ctx.fillStyle = '#472c1e';
+        ctx.fillRect(24, 52, 56, 20);
+        ctx.fillStyle = '#734b30';
+        ctx.fillRect(34, 54, 36, 16);
+        // Glowing warm inner wooden screen & central hanging lantern
+        ctx.fillStyle = '#fae09e';
+        ctx.fillRect(45, 55, 14, 12);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(50, 56, 4, 4);
+        ctx.fillStyle = '#4f2218';
+        ctx.fillRect(49, 55, 1, 12);
+        ctx.fillRect(54, 55, 1, 12);
+        ctx.fillRect(45, 60, 14, 1);
 
+        // Five crimson lacquered wooden pillars with granite plinths & Dancheong capitals
         const pillars = [19, 33, 50, 67, 81];
         for (let i = 0; i < pillars.length; i++) {
           const px = pillars[i];
           ctx.fillStyle = p.outline;
           ctx.fillRect(px - 2, 70, 8, 4);
-          ctx.fillStyle = '#c7b9a3';
+          ctx.fillStyle = '#d4c6b0';
           ctx.fillRect(px - 1, 71, 6, 2);
           ctx.fillStyle = p.outline;
           ctx.fillRect(px - 1, 46, 6, 25);
@@ -192,12 +220,13 @@
           ctx.fillRect(px, 47, 4, 1);
         }
 
+        // Carved wooden balustrades (계자난간)
         const drawRailingSeg = (rx, rw) => {
           ctx.fillStyle = p.outline;
           ctx.fillRect(rx, 61, rw, 9);
           ctx.fillStyle = p.pavilionWoodDark;
           ctx.fillRect(rx + 1, 63, rw - 2, 6);
-          ctx.fillStyle = p.pavilionWood;
+          ctx.fillStyle = p.pavilionWoodHi;
           ctx.fillRect(rx + 1, 62, rw - 2, 2);
           ctx.fillStyle = p.dancheongGold;
           for (let bx = rx + 3; bx < rx + rw - 2; bx += 4) ctx.fillRect(bx, 64, 2, 4);
@@ -205,6 +234,7 @@
         drawRailingSeg(20, 20);
         drawRailingSeg(64, 20);
 
+        // Ornate Dancheong eaves beam (공포) & golden inscribed signboard plaque (팔각정 현판)
         ctx.fillStyle = p.outline;
         ctx.fillRect(14, 41, 76, 8);
         ctx.fillStyle = p.dancheongGreen;
@@ -216,14 +246,17 @@
           ctx.fillRect(dx + 1, 44, 1, 2);
         }
         ctx.fillStyle = p.outline;
-        ctx.fillRect(43, 44, 18, 8);
-        ctx.fillStyle = '#243540';
-        ctx.fillRect(44, 45, 16, 6);
-        ctx.fillStyle = p.dancheongGold;
+        ctx.fillRect(42, 43, 20, 9);
+        ctx.fillStyle = '#e3b664';
+        ctx.fillRect(43, 44, 18, 7);
+        ctx.fillStyle = '#1e2f3a';
+        ctx.fillRect(44, 45, 16, 5);
+        ctx.fillStyle = '#fff0c2';
         ctx.fillRect(46, 47, 3, 2);
         ctx.fillRect(51, 47, 3, 2);
         ctx.fillRect(56, 47, 2, 2);
 
+        // Sweeping 8-tier curved blue-slate Hanok tile roof (기와지붕)
         const tiers = [
           { y: 37, x: 4,  w: 96, h: 5, col: p.pavilionRoofDark },
           { y: 32, x: 9,  w: 86, h: 6, col: p.pavilionRoofMid },
@@ -243,10 +276,11 @@
           ctx.fillStyle = p.pavilionRoofDark;
           for (let tx = t.x + 3; tx < t.x + t.w - 2; tx += 4) ctx.fillRect(tx, t.y + 1, 1, t.h - 1);
           ctx.fillStyle = p.pavilionRoofRim;
-          for (let tx = t.x + 4; tx < t.x + Math.floor(t.w * 0.45); tx += 4) ctx.fillRect(tx, t.y + 1, 1, 2);
+          for (let tx = t.x + 4; tx < t.x + Math.floor(t.w * 0.48); tx += 4) ctx.fillRect(tx, t.y + 1, 1, 2);
         }
 
-        ctx.fillStyle = '#d9ccb4';
+        // Exposed white eaves rafter ends (서까래) & upturned corner finials
+        ctx.fillStyle = '#e6d8c0';
         ctx.fillRect(5, 40, 94, 1);
         ctx.fillStyle = p.outline;
         ctx.fillRect(1, 34, 5, 5);
@@ -255,115 +289,135 @@
         ctx.fillRect(2, 35, 3, 2);
         ctx.fillRect(99, 35, 3, 2);
 
+        // Diagonal roof ridge tiles & gilded roof spire (절병통)
         ctx.fillStyle = p.pavilionRoofRim;
         ctx.fillRect(51, 8, 2, 32);
-        ctx.fillStyle = '#b5c7cc';
+        ctx.fillStyle = '#c8dbe0';
         for (let step = 0; step < 5; step++) {
           ctx.fillRect(46 - step * 8, 12 + step * 5, 3, 2);
           ctx.fillRect(55 + step * 8, 12 + step * 5, 3, 2);
         }
-
         ctx.fillStyle = p.outline;
         ctx.fillRect(49, 1, 6, 8);
         ctx.fillStyle = p.dancheongGold;
         ctx.fillRect(50, 2, 4, 6);
-        ctx.fillStyle = '#fff0c2';
+        ctx.fillStyle = '#fff8de';
         ctx.fillRect(51, 2, 2, 2);
 
         this.props.pavilion = canvas;
       }
 
-      // 2. Isometric-Depth 24H Convenience Store (78x62)
+      // 2. High-Detail Isometric 24H Convenience Store (78x62)
       {
         const { canvas, ctx } = this.createOffscreen(78, 62);
-        // Cast sunset shadow to lower-right
         ctx.fillStyle = 'rgba(20, 14, 10, 0.30)';
         ctx.fillRect(8, 52, 68, 8);
 
-        // Angled roof slab (3/4 isometric depth)
         ctx.fillStyle = p.outline;
         ctx.beginPath();
         ctx.moveTo(4, 18); ctx.lineTo(18, 8); ctx.lineTo(72, 8); ctx.lineTo(72, 48);
         ctx.lineTo(60, 56); ctx.lineTo(4, 56); ctx.closePath();
         ctx.fill();
 
-        // Roof top surface
+        // Roof slab with parapet rim & detailed rooftop HVAC fan unit
         ctx.fillStyle = '#8c8175';
         ctx.beginPath();
         ctx.moveTo(6, 18); ctx.lineTo(19, 10); ctx.lineTo(70, 10); ctx.lineTo(58, 18); ctx.closePath();
         ctx.fill();
-        // Rooftop AC unit
-        ctx.fillStyle = '#5c5852';
-        ctx.fillRect(36, 11, 12, 5);
-        ctx.fillStyle = '#b0a99d';
-        ctx.fillRect(37, 11, 10, 2);
+        ctx.fillStyle = '#dfd0b8';
+        ctx.fillRect(19, 10, 51, 1);
+        ctx.fillStyle = '#2b3236';
+        ctx.fillRect(35, 10, 14, 6);
+        ctx.fillStyle = '#c4baa8';
+        ctx.fillRect(36, 11, 12, 4);
+        ctx.fillStyle = '#243036';
+        ctx.fillRect(38, 12, 4, 2);
 
-        // Right shaded isometric side wall
+        // Right shaded isometric side wall with masonry lines & vent pipe
         ctx.fillStyle = '#544a40';
         ctx.beginPath();
         ctx.moveTo(58, 18); ctx.lineTo(70, 10); ctx.lineTo(70, 46); ctx.lineTo(58, 54); ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = '#3d362f';
+        for (let sy = 26; sy < 48; sy += 6) ctx.fillRect(60, sy, 9, 1);
 
-        // Front striped 24H signboard
-        ctx.fillStyle = '#2d474c';
+        // Front striped 24H convenience signboard with spotlights
+        ctx.fillStyle = '#243b40';
         ctx.fillRect(6, 19, 52, 9);
         ctx.fillStyle = '#6b8546';
         ctx.fillRect(6, 19, 52, 2);
         ctx.fillStyle = '#df9a52';
         ctx.fillRect(6, 26, 52, 2);
-        // Side wrap stripe
         ctx.fillStyle = '#4b6334';
         ctx.fillRect(58, 19, 12, 2);
         ctx.fillStyle = '#ad723a';
         ctx.fillRect(58, 24, 12, 2);
+        ctx.fillStyle = '#ffe08f';
+        ctx.fillRect(12, 18, 2, 1);
+        ctx.fillRect(48, 18, 2, 1);
 
-        // Pixel "24H" sign
-        ctx.fillStyle = '#1a1410';
+        // Crisp Pixel "24H" sign
+        ctx.fillStyle = '#16110e';
         ctx.fillRect(19, 20, 24, 7);
-        ctx.fillStyle = '#f7e5c1';
+        ctx.fillStyle = '#fff8de';
         ctx.fillRect(21, 21, 4, 1); ctx.fillRect(24, 22, 1, 1);
         ctx.fillRect(21, 23, 4, 1); ctx.fillRect(21, 24, 1, 1); ctx.fillRect(21, 25, 4, 1);
         ctx.fillRect(27, 21, 1, 3); ctx.fillRect(30, 21, 1, 5); ctx.fillRect(27, 23, 4, 1);
         ctx.fillStyle = '#f0b25c';
         ctx.fillRect(33, 21, 1, 5); ctx.fillRect(36, 21, 1, 5); ctx.fillRect(33, 23, 4, 1);
-        ctx.fillStyle = '#7ec482';
+        ctx.fillStyle = '#8ad48e';
         ctx.fillRect(39, 22, 2, 3);
 
-        // Warm-lit glass storefront & sliding doors
-        ctx.fillStyle = '#473c33';
+        // Warm-lit glass storefront with interior snack aisles, cooler, ceiling lights & sliding doors
+        ctx.fillStyle = '#40362e';
         ctx.fillRect(6, 28, 52, 26);
-        ctx.fillStyle = '#f5dea6';
-        ctx.fillRect(8, 30, 18, 20);
-        ctx.fillStyle = '#78b0b3';
-        ctx.fillRect(9, 31, 7, 14);
+        ctx.fillStyle = '#fae5b4';
+        ctx.fillRect(8, 30, 18, 21);
+        // Interior fluorescent ceiling bar
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(9, 30, 16, 2);
+        // Beverage cooler & colorful ramen/snack shelves
+        ctx.fillStyle = '#6fb0b3';
+        ctx.fillRect(9, 33, 7, 15);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(10, 34, 2, 2);
+        ctx.fillStyle = '#5c4232';
+        ctx.fillRect(17, 35, 8, 1); ctx.fillRect(17, 39, 8, 1); ctx.fillRect(17, 43, 8, 1);
         ctx.fillStyle = '#d96f55'; ctx.fillRect(18, 33, 6, 2);
         ctx.fillStyle = '#6da35a'; ctx.fillRect(18, 37, 6, 2);
         ctx.fillStyle = '#e0a94c'; ctx.fillRect(18, 41, 6, 2);
+        ctx.fillStyle = '#bd4e3a'; ctx.fillRect(18, 45, 6, 2);
 
-        ctx.fillStyle = '#334d54';
+        // Automatic glass sliding doors with specular diagonal reflections
+        ctx.fillStyle = '#2d464d';
         ctx.fillRect(28, 30, 16, 24);
-        ctx.fillStyle = '#90bfc2';
+        ctx.fillStyle = '#8cc4c7';
         ctx.fillRect(29, 31, 6, 20);
         ctx.fillRect(37, 31, 6, 20);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(30, 32, 2, 1); ctx.fillRect(31, 33, 2, 1);
+        ctx.fillRect(38, 32, 2, 1); ctx.fillRect(39, 33, 2, 1);
         ctx.fillStyle = '#fae5b4';
-        ctx.fillRect(30, 42, 4, 8);
-        ctx.fillRect(38, 42, 4, 8);
+        ctx.fillRect(30, 41, 4, 9);
+        ctx.fillRect(38, 41, 4, 9);
 
-        // Outdoor vending machine
+        // Detailed outdoor beverage vending machine
         ctx.fillStyle = p.outline;
         ctx.fillRect(46, 32, 11, 22);
         ctx.fillStyle = '#b55643';
         ctx.fillRect(47, 33, 9, 20);
-        ctx.fillStyle = '#f2e4c4';
+        ctx.fillStyle = '#fff4da';
         ctx.fillRect(48, 35, 7, 9);
         ctx.fillStyle = '#5a9496'; ctx.fillRect(49, 36, 2, 2);
         ctx.fillStyle = '#e0a34c'; ctx.fillRect(52, 36, 2, 2);
-        ctx.fillStyle = '#2b2420'; ctx.fillRect(48, 46, 7, 4);
+        ctx.fillStyle = '#bd4e3a'; ctx.fillRect(49, 40, 2, 2);
+        ctx.fillStyle = '#6da35a'; ctx.fillRect(52, 40, 2, 2);
+        ctx.fillStyle = '#241c18'; ctx.fillRect(48, 46, 7, 4);
 
         this.props.convenienceStore = canvas;
       }
 
-      // 3. Summit Snack & Souvenir Kiosk (66x50)
+      // 3. High-Detail Summit Snack & Souvenir Kiosk (66x50)
       {
         const { canvas, ctx } = this.createOffscreen(66, 50);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.28)';
@@ -371,65 +425,101 @@
 
         ctx.fillStyle = p.outline;
         ctx.fillRect(6, 12, 52, 34);
-        // Right shaded side
         ctx.fillStyle = '#5c4635';
         ctx.fillRect(48, 14, 8, 30);
-        // Warm wood kiosk counter
+        // Wood-plank counter with grain ribs & sunlit serving ledge
         ctx.fillStyle = '#8c6042';
         ctx.fillRect(8, 30, 40, 14);
-        ctx.fillStyle = '#b8885e';
-        ctx.fillRect(8, 29, 40, 3);
-        // Warm glowing interior counter (steaming snacks & souvenirs)
-        ctx.fillStyle = '#f2d99b';
-        ctx.fillRect(10, 20, 36, 9);
-        ctx.fillStyle = '#c95c44';
-        ctx.fillRect(13, 24, 6, 4);
-        ctx.fillStyle = '#5a8f91';
-        ctx.fillRect(23, 23, 8, 5);
-        ctx.fillStyle = '#d99a4e';
-        ctx.fillRect(35, 24, 8, 4);
+        ctx.fillStyle = '#6e4931';
+        for (let wx = 12; wx < 46; wx += 5) ctx.fillRect(wx, 32, 1, 12);
+        ctx.fillStyle = '#cfa072';
+        ctx.fillRect(7, 29, 42, 3);
+        ctx.fillStyle = '#f5e1be';
+        ctx.fillRect(8, 29, 40, 1);
 
-        // Striped awning canopy
+        // Warm glowing interior counter (hanging Edison bulbs, vendor, steaming snack trays)
+        ctx.fillStyle = '#5c4232';
+        ctx.fillRect(10, 20, 36, 3);
+        ctx.fillStyle = '#fae09e';
+        ctx.fillRect(10, 22, 36, 7);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(15, 21, 2, 1);
+        ctx.fillRect(27, 21, 2, 1);
+        ctx.fillRect(39, 21, 2, 1);
+        // Vendor silhouette
+        ctx.fillStyle = '#241c18';
+        ctx.fillRect(25, 22, 4, 4);
+        ctx.fillStyle = '#bd4e3a';
+        ctx.fillRect(24, 26, 6, 3);
+        // Sizzling food pots & souvenirs
+        ctx.fillStyle = '#c95c44'; ctx.fillRect(12, 25, 7, 4);
+        ctx.fillStyle = '#5a8f91'; ctx.fillRect(34, 24, 9, 5);
+        ctx.fillStyle = '#fff8de'; ctx.fillRect(14, 23, 1, 1); ctx.fillRect(17, 22, 1, 1);
+
+        // Scalloped 3D striped awning canopy + cast drop shadow
         ctx.fillStyle = p.outline;
-        ctx.fillRect(3, 10, 56, 11);
-        for (let ax = 5; ax < 56; ax += 6) {
-          ctx.fillStyle = ((ax / 6) % 2 === 0) ? '#b85440' : '#f2dfc0';
-          ctx.fillRect(ax, 11, 5, 9);
+        ctx.fillRect(7, 20, 46, 2);
+        ctx.fillRect(3, 9, 56, 12);
+        for (let ax = 5; ax < 56; ax += 5) {
+          const red = (((ax - 5) / 5) & 1) === 0;
+          ctx.fillStyle = red ? '#bd4e3a' : '#f5e1be';
+          ctx.fillRect(ax, 10, 5, 9);
+          ctx.fillStyle = red ? '#8c3526' : '#c9b89e';
+          ctx.fillRect(ax, 18, 5, 2);
         }
+        ctx.fillStyle = '#fff8de';
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(5, 10, 51, 1);
+        ctx.globalAlpha = 1;
         this.props.snackKiosk = canvas;
       }
 
-      // 4. Namsan Beacon Mounds — 봉수대 (126x68) with 5 Joseon Stone Signal Hearths
+      // 4. Namsan Beacon Mounds — 봉수대 (126x68) with Joseon Granite Blocks & Glowing Embers
       {
         const { canvas, ctx } = this.createOffscreen(126, 68);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.30)';
         ctx.fillRect(8, 54, 112, 12);
 
-        // Raised granite stone retaining terrace
         ctx.fillStyle = p.outline;
         ctx.fillRect(8, 36, 110, 24);
         ctx.fillStyle = '#7d7061';
         ctx.fillRect(10, 42, 106, 16);
-        ctx.fillStyle = '#b8aa96';
-        ctx.fillRect(10, 38, 106, 6);
-        // Masonry joint verticals
-        ctx.fillStyle = '#594f45';
-        for (let sx = 18; sx < 112; sx += 12) ctx.fillRect(sx, 44, 1, 14);
+        ctx.fillStyle = '#c4b59f';
+        ctx.fillRect(10, 38, 106, 5);
+        ctx.fillStyle = '#e3d5be';
+        ctx.fillRect(10, 38, 106, 1);
+        // Ashlar granite joints
+        ctx.fillStyle = '#52483e';
+        ctx.fillRect(10, 49, 106, 1);
+        for (let sx = 18; sx < 112; sx += 12) {
+          ctx.fillRect(sx, 43, 1, 6);
+          ctx.fillRect(sx + 6, 50, 1, 8);
+        }
 
-        // Five traditional stone signal-fire chimneys (연조)
+        // Five traditional stone signal-fire chimneys (연조) with glowing hearth embers
         for (let i = 0; i < 5; i++) {
           const cx = 18 + i * 20;
           ctx.fillStyle = p.outline;
-          ctx.fillRect(cx, 16, 15, 24);
+          ctx.fillRect(cx, 15, 15, 25);
           ctx.fillStyle = '#8f8272';
           ctx.fillRect(cx + 2, 18, 11, 20);
-          ctx.fillStyle = '#b8aa96';
+          ctx.fillStyle = '#c4b59f';
           ctx.fillRect(cx + 2, 18, 5, 20);
-          // Hearth opening & stone rim
+          ctx.fillStyle = '#695d50';
+          ctx.fillRect(cx + 2, 23, 11, 1);
+          ctx.fillRect(cx + 2, 30, 11, 1);
+          // Hearth opening with warm ember bed
           ctx.fillStyle = '#241a14';
-          ctx.fillRect(cx + 4, 28, 7, 8);
-          ctx.fillStyle = '#d4c6b0';
+          ctx.fillRect(cx + 4, 27, 7, 9);
+          ctx.fillStyle = '#bd4e3a';
+          ctx.fillRect(cx + 5, 33, 5, 2);
+          ctx.fillStyle = '#ffe08f';
+          ctx.fillRect(cx + 6, 33, 3, 1);
+          // Sunlit stone chimney cap
+          ctx.fillStyle = '#dfd0b8';
           ctx.fillRect(cx + 1, 16, 13, 3);
+          ctx.fillStyle = '#f5e1be';
+          ctx.fillRect(cx + 1, 16, 13, 1);
         }
         this.props.beaconMounds = canvas;
       }
@@ -441,24 +531,28 @@
         ctx.fillRect(4, 32, 46, 5);
         ctx.fillStyle = p.outline;
         ctx.fillRect(4, 28, 44, 7);
-        ctx.fillStyle = '#8f8272';
+        ctx.fillStyle = '#9c8e7c';
         ctx.fillRect(5, 29, 42, 5);
-        // Stylized pixel heart + "N" sculpture in warm coral/cream
+        ctx.fillStyle = '#dfd0b8';
+        ctx.fillRect(5, 29, 42, 1);
+        // Stylized pixel "N" emblem sculpture
         ctx.fillStyle = p.outline;
         ctx.fillRect(8, 10, 14, 19);
         ctx.fillStyle = '#d46350';
         ctx.fillRect(9, 11, 12, 17);
-        ctx.fillStyle = '#f5e4c4';
+        ctx.fillStyle = '#fff4da';
         ctx.fillRect(11, 13, 2, 13);
         ctx.fillRect(17, 13, 2, 13);
         ctx.fillRect(13, 16, 2, 4);
         ctx.fillRect(15, 19, 2, 4);
 
-        // Photo frame arch next to it
+        // Framed panoramic photo arch with gilded trim
         ctx.fillStyle = p.outline;
         ctx.fillRect(26, 8, 20, 21);
-        ctx.fillStyle = '#dfd0b8';
+        ctx.fillStyle = '#e3d5be';
         ctx.fillRect(27, 9, 18, 19);
+        ctx.fillStyle = '#e3b664';
+        ctx.fillRect(28, 10, 16, 1);
         ctx.clearRect(30, 12, 12, 13);
         this.props.photoZone = canvas;
       }
@@ -477,27 +571,41 @@
         ctx.fillRect(4, 5, 3, 11);
         ctx.fillStyle = '#1c1512';
         ctx.fillRect(5, 8, 6, 2);
+        ctx.fillStyle = '#f5e1be';
+        ctx.fillRect(6, 12, 4, 2);
         this.props.slowPostbox = canvas;
       }
 
-      // 7. Cable Car Station Canopy (116x76)
+      // 7. Cable Car Station Canopy (116x76) — Steel Roof Trusses, Glass Balustrade & Warm Platform Lights
       {
         const { canvas, ctx } = this.createOffscreen(116, 76);
+        // Steel H-beam support columns with base plates
         ctx.fillStyle = p.outline;
         ctx.fillRect(10, 34, 6, 38);
         ctx.fillRect(62, 52, 6, 22);
         ctx.fillRect(102, 36, 6, 36);
-        ctx.fillStyle = '#9aa19c';
-        ctx.fillRect(11, 35, 3, 36);
-        ctx.fillRect(63, 53, 3, 20);
-        ctx.fillRect(103, 37, 3, 34);
+        ctx.fillStyle = '#8b9591';
+        ctx.fillRect(11, 35, 4, 36);
+        ctx.fillRect(63, 53, 4, 20);
+        ctx.fillRect(103, 37, 4, 34);
+        ctx.fillStyle = '#c4ccc9';
+        ctx.fillRect(11, 35, 1, 36);
+        ctx.fillRect(63, 53, 1, 20);
+        ctx.fillRect(103, 37, 1, 34);
 
-        ctx.fillStyle = 'rgba(110, 162, 166, 0.55)';
+        // Glass safety windbreak balustrade with vertical mullions & reflection
+        ctx.fillStyle = 'rgba(110, 162, 166, 0.58)';
         ctx.fillRect(18, 50, 42, 16);
         ctx.fillStyle = p.outline;
         ctx.fillRect(18, 49, 42, 2);
         ctx.fillRect(18, 65, 42, 2);
+        ctx.fillStyle = '#384e54';
+        for (let mx = 28; mx < 56; mx += 10) ctx.fillRect(mx, 50, 2, 15);
+        ctx.fillStyle = '#d4f0f0';
+        ctx.fillRect(20, 52, 3, 1); ctx.fillRect(21, 53, 3, 1);
+        ctx.fillRect(40, 52, 3, 1); ctx.fillRect(41, 53, 3, 1);
 
+        // Slanted architectural steel-and-glass canopy roof
         ctx.beginPath();
         ctx.moveTo(4, 30);
         ctx.lineTo(56, 6);
@@ -512,33 +620,41 @@
 
         ctx.lineWidth = 1;
         for (let i = 0; i < 12; i++) {
-          ctx.strokeStyle = i % 2 === 0 ? p.stationRoofLight : '#3b4a4d';
+          ctx.strokeStyle = i % 2 === 0 ? p.stationRoofLight : '#354447';
           ctx.beginPath();
           ctx.moveTo(11 + i * 4.2, 29 - i * 1.9);
           ctx.lineTo(62 + i * 4.2, 53 - i * 1.9);
           ctx.stroke();
         }
+        // Warm underside platform light strip along leading eave
+        ctx.fillStyle = '#ffe08f';
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(14 + i * 8, 34 + i * 4, 3, 2);
+        }
         this.props.stationRoof = canvas;
       }
 
-      // 8. Striped Café Umbrellas + Tables & Chairs (34x36)
+      // 8. Striped Café Umbrellas + Tables, Cups & Chairs (34x36)
       const makeUmbrella = (colA, colB, shade) => {
         const { canvas, ctx } = this.createOffscreen(34, 36);
-        ctx.fillStyle = 'rgba(20, 14, 10, 0.24)';
+        ctx.fillStyle = 'rgba(20, 14, 10, 0.25)';
         ctx.fillRect(6, 29, 26, 6);
         ctx.fillStyle = p.outline;
         ctx.fillRect(3, 25, 7, 8);
         ctx.fillRect(24, 25, 7, 8);
-        ctx.fillStyle = '#6e523d';
+        ctx.fillStyle = '#7a5840';
         ctx.fillRect(4, 26, 5, 5);
         ctx.fillRect(25, 26, 5, 5);
+        ctx.fillStyle = '#a87854';
+        ctx.fillRect(4, 26, 5, 1);
+        ctx.fillRect(25, 26, 5, 1);
 
         ctx.fillStyle = p.outline;
         ctx.fillRect(15, 16, 4, 18);
         ctx.fillRect(8, 23, 18, 7);
-        ctx.fillStyle = '#997a5d';
+        ctx.fillStyle = '#a88766';
         ctx.fillRect(9, 24, 16, 4);
-        ctx.fillStyle = '#f2e4c9';
+        ctx.fillStyle = '#fff8de';
         ctx.fillRect(12, 25, 2, 2);
         ctx.fillRect(20, 25, 2, 2);
 
@@ -556,15 +672,15 @@
         ctx.fillStyle = colB;
         ctx.fillRect(9, 7, 5, 8);
         ctx.fillRect(20, 7, 5, 8);
-        ctx.fillStyle = '#f0dec0';
+        ctx.fillStyle = '#fff4da';
         ctx.fillRect(16, 2, 2, 2);
         return canvas;
       };
-      this.props.umbrellaTeal  = makeUmbrella('#4d878a', '#70abae', '#30575a');
-      this.props.umbrellaRust  = makeUmbrella('#b56647', '#d18260', '#7d412b');
-      this.props.umbrellaOchre = makeUmbrella('#c79248', '#e0af65', '#8c622b');
+      this.props.umbrellaTeal  = makeUmbrella('#4d878a', '#78b8ba', '#30575a');
+      this.props.umbrellaRust  = makeUmbrella('#b56647', '#d98a68', '#7d412b');
+      this.props.umbrellaOchre = makeUmbrella('#c79248', '#e6b86e', '#8c622b');
 
-      // 9. Stone Planter Box (30x30)
+      // 9. Stone Planter Box with Flowering Shrub (30x30)
       {
         const { canvas, ctx } = this.createOffscreen(30, 30);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.25)';
@@ -573,8 +689,11 @@
         ctx.fillRect(2, 16, 26, 12);
         ctx.fillStyle = '#8f8273';
         ctx.fillRect(3, 17, 24, 10);
-        ctx.fillStyle = '#b8aa98';
+        ctx.fillStyle = '#cfc2ae';
         ctx.fillRect(3, 17, 24, 3);
+        ctx.fillStyle = '#695e52';
+        ctx.fillRect(11, 20, 1, 7);
+        ctx.fillRect(19, 20, 1, 7);
         ctx.fillStyle = '#5c4635';
         ctx.fillRect(5, 19, 20, 3);
 
@@ -589,6 +708,12 @@
         ctx.fillRect(9, 5, 11, 5);
         ctx.fillStyle = p.forestRim;
         ctx.fillRect(10, 4, 6, 2);
+        // Tiny warm blossom specks
+        ctx.fillStyle = '#f5e1be';
+        ctx.fillRect(9, 10, 2, 1);
+        ctx.fillRect(18, 8, 2, 1);
+        ctx.fillStyle = '#f1a374';
+        ctx.fillRect(14, 12, 2, 1);
         this.props.planter = canvas;
       }
 
@@ -611,6 +736,10 @@
           for (let lx = 6; lx <= 18; lx += 3) {
             ctx.fillStyle = lockCols[(lx + ly) % lockCols.length];
             ctx.fillRect(lx, ly, 2, 2);
+            if (((lx + ly) % 6) === 0) {
+              ctx.fillStyle = '#fff8de';
+              ctx.fillRect(lx, ly, 1, 1);
+            }
           }
         }
         this.props.lockTree = canvas;
@@ -625,7 +754,7 @@
         ctx.fillRect(2, 4, 11, 6);
         ctx.fillStyle = '#8b9c9e';
         ctx.fillRect(7, 11, 2, 9);
-        ctx.fillStyle = '#b4c4c4';
+        ctx.fillStyle = '#c4d4d4';
         ctx.fillRect(3, 5, 9, 4);
         ctx.fillStyle = '#476870';
         ctx.fillRect(3, 6, 3, 2);
@@ -637,28 +766,34 @@
         const { canvas, ctx } = this.createOffscreen(42, 42);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.28)';
         ctx.fillRect(4, 34, 34, 6);
-        // Mossy granite spring wall
         ctx.fillStyle = p.outline;
         ctx.fillRect(6, 12, 28, 24);
         ctx.fillStyle = '#7d7569';
         ctx.fillRect(8, 14, 24, 20);
-        ctx.fillStyle = '#a69d8e';
+        ctx.fillStyle = '#b5ab9c';
         ctx.fillRect(8, 14, 18, 6);
-        ctx.fillStyle = '#557035'; // roof moss
+        ctx.fillStyle = '#5c544a';
+        ctx.fillRect(8, 20, 24, 1);
+        ctx.fillRect(16, 14, 1, 14);
+        ctx.fillStyle = '#557035';
         ctx.fillRect(9, 12, 20, 3);
-        // Bamboo water spout
+        ctx.fillStyle = '#8da352';
+        ctx.fillRect(10, 12, 10, 1);
+        // Bamboo water spout & trickle stream
         ctx.fillStyle = p.outline;
         ctx.fillRect(18, 20, 11, 4);
         ctx.fillStyle = '#7c9648';
         ctx.fillRect(19, 21, 9, 2);
-        // Stone water basin with cool cyan water
+        ctx.fillStyle = '#bce6e6';
+        ctx.fillRect(27, 24, 1, 7);
+        // Stone water basin with sparkling cyan water
         ctx.fillStyle = p.outline;
         ctx.fillRect(16, 29, 18, 9);
         ctx.fillStyle = '#8f8679';
         ctx.fillRect(17, 30, 16, 7);
         ctx.fillStyle = '#6db5b8';
         ctx.fillRect(19, 31, 12, 4);
-        ctx.fillStyle = '#bce6e6';
+        ctx.fillStyle = '#e8f9fa';
         ctx.fillRect(21, 32, 6, 1);
         this.props.mineralSpring = canvas;
       }
@@ -668,7 +803,6 @@
         const { canvas, ctx } = this.createOffscreen(40, 36);
         ctx.fillStyle = 'rgba(20, 14, 10, 0.22)';
         ctx.fillRect(4, 30, 34, 4);
-        // Pull-up bar frame (green/yellow Korean park gym colors)
         ctx.fillStyle = p.outline;
         ctx.fillRect(5, 8, 4, 24);
         ctx.fillRect(23, 8, 4, 24);
@@ -678,7 +812,6 @@
         ctx.fillRect(24, 9, 2, 22);
         ctx.fillStyle = '#dfb252';
         ctx.fillRect(6, 9, 20, 2);
-        // Low parallel bars next to it
         ctx.fillStyle = p.outline;
         ctx.fillRect(28, 18, 3, 14);
         ctx.fillRect(36, 18, 3, 14);
@@ -697,71 +830,77 @@
         ctx.fillRect(2, 4, 10, 4);
         ctx.fillStyle = '#b8503c';
         ctx.fillRect(3, 5, 8, 2);
-        ctx.fillStyle = '#f2d98d'; // tiny coin tips
+        ctx.fillStyle = '#f2d98d';
         ctx.fillRect(5, 5, 2, 1);
         ctx.fillRect(8, 6, 1, 1);
         this.props.guitarCase = canvas;
       }
 
-      // 15. Namsan Circular Bus Stop Shelter & Digital BIT Signpost (114x54)
+      // 15. High-Detail Namsan Circular Bus Stop Shelter & Digital BIT Signpost (114x54)
       {
         const { canvas, ctx } = this.createOffscreen(114, 54);
-        // Cast shadow
         ctx.fillStyle = 'rgba(20, 14, 10, 0.28)';
         ctx.fillRect(6, 44, 102, 7);
 
-        // Glass back windbreak & route map board
+        // Glass back windbreak with diagonal specular reflections & backlit route map
         ctx.fillStyle = p.outline;
         ctx.fillRect(8, 16, 86, 30);
-        ctx.fillStyle = '#4e7378';
+        ctx.fillStyle = '#43656b';
         ctx.fillRect(10, 18, 82, 24);
         ctx.fillStyle = '#85b3b5';
         ctx.fillRect(12, 20, 24, 18);
         ctx.fillRect(62, 20, 26, 18);
+        ctx.fillStyle = '#d4f0f0';
+        ctx.fillRect(14, 21, 3, 1); ctx.fillRect(15, 22, 3, 1);
+        ctx.fillRect(65, 21, 3, 1); ctx.fillRect(66, 22, 3, 1);
         // Illuminated Seoul 01A/01B Route Map Panel in center
-        ctx.fillStyle = '#f5e4c3';
+        ctx.fillStyle = '#fff4da';
         ctx.fillRect(39, 20, 20, 16);
-        ctx.fillStyle = '#5c8a48'; // green circular route line
+        ctx.fillStyle = '#5c8a48';
         ctx.fillRect(42, 24, 14, 2);
-        ctx.fillStyle = '#d99848'; // yellow route line
+        ctx.fillStyle = '#d99848';
         ctx.fillRect(42, 29, 14, 2);
-        ctx.fillStyle = '#c95240'; // Namsan stop dot
+        ctx.fillStyle = '#c95240';
         ctx.fillRect(48, 23, 3, 4);
 
-        // Wooden waiting bench inside shelter
-        ctx.fillStyle = '#40342d';
+        // Slatted wooden waiting bench inside shelter
+        ctx.fillStyle = '#332822';
         ctx.fillRect(14, 38, 72, 6);
-        ctx.fillStyle = '#a87046';
-        ctx.fillRect(14, 37, 72, 3);
+        ctx.fillStyle = '#b87d50';
+        ctx.fillRect(14, 37, 72, 2);
+        ctx.fillStyle = '#8f5d38';
+        ctx.fillRect(14, 40, 72, 2);
 
-        // Slanted dark-teal steel canopy roof with warm underside LED light
+        // Slanted dark-teal steel canopy roof with truss ribs & warm LED strip
         ctx.fillStyle = p.outline;
         ctx.fillRect(4, 10, 94, 9);
-        ctx.fillStyle = '#385259';
+        ctx.fillStyle = '#354f57';
         ctx.fillRect(6, 11, 90, 5);
-        ctx.fillStyle = '#5c7c85';
+        ctx.fillStyle = '#6c9199';
         ctx.fillRect(6, 11, 90, 2);
-        ctx.fillStyle = '#ffe59e'; // warm shelter ceiling LED
+        ctx.fillStyle = '#ffe59e';
         ctx.fillRect(12, 16, 78, 2);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(20, 16, 62, 1);
 
-        // Iconic Korean Bus Stop Signpost + Digital BIT Arrival Board on right
+        // Korean Bus Stop Signpost + Digital BIT Arrival Board on right
         ctx.fillStyle = p.outline;
         ctx.fillRect(101, 14, 4, 34);
         ctx.fillRect(97, 8, 12, 16);
         ctx.fillStyle = '#2d4d59';
         ctx.fillRect(98, 9, 10, 14);
-        ctx.fillStyle = '#e6c04c'; // yellow "01A" header
+        ctx.fillStyle = '#e6c04c';
         ctx.fillRect(99, 10, 8, 4);
-        ctx.fillStyle = '#1a2426'; // digital BIT screen
+        ctx.fillStyle = '#1a2426';
         ctx.fillRect(99, 15, 8, 7);
-        ctx.fillStyle = '#9be892'; // green arrival text lines
+        ctx.fillStyle = '#9be892';
         ctx.fillRect(100, 17, 6, 1);
         ctx.fillRect(100, 19, 4, 1);
         this.props.busShelter = canvas;
       }
 
-      // 16. Three 2/3-Scale (52x42) Isometric NW Plaza Boutique Stores (Cafe, Locks, Bakery)
-      const makeMiniStore = (roofCol, wallCol, awningA, awningB, signCol, shelfCol) => {
+      // 16. Three High-Detail (52x42) Isometric NW Plaza Boutique Stores (CAFE, LOCK, BAKE)
+      const makeMiniStore = (roofCol, wallCol, awningA, awningB, signCol, shelfCol, label) => {
         const { canvas, ctx } = this.createOffscreen(52, 42);
         // Cast sunset shadow
         ctx.fillStyle = 'rgba(20, 14, 10, 0.28)';
@@ -772,43 +911,82 @@
         ctx.moveTo(3, 12); ctx.lineTo(12, 5); ctx.lineTo(48, 5); ctx.lineTo(48, 32);
         ctx.lineTo(40, 38); ctx.lineTo(3, 38); ctx.closePath();
         ctx.fill();
-        // Isometric roof slab
+        // Isometric roof slab with sunlit coping & tiny rooftop AC unit
         ctx.fillStyle = roofCol;
         ctx.beginPath();
         ctx.moveTo(4, 12); ctx.lineTo(13, 6); ctx.lineTo(46, 6); ctx.lineTo(38, 12); ctx.closePath();
         ctx.fill();
-        // Shaded right side wall
-        ctx.fillStyle = '#4f4339';
+        ctx.fillStyle = '#dfd0b8';
+        ctx.fillRect(13, 6, 33, 1);
+        ctx.fillStyle = '#38464d';
+        ctx.fillRect(28, 7, 8, 3);
+        ctx.fillStyle = '#cfc6b6';
+        ctx.fillRect(29, 7, 6, 2);
+
+        // Shaded right isometric side wall with stone courses
+        ctx.fillStyle = '#4a3f36';
         ctx.beginPath();
         ctx.moveTo(38, 12); ctx.lineTo(46, 6); ctx.lineTo(46, 31); ctx.lineTo(38, 36); ctx.closePath();
         ctx.fill();
-        // Front signboard header
+        ctx.fillStyle = '#382f28';
+        for (let sy = 18; sy < 33; sy += 5) ctx.fillRect(39, sy, 6, 1);
+
+        // Front facade with crisp framed signboard & readable micro-pixel typography
         ctx.fillStyle = wallCol;
-        ctx.fillRect(4, 13, 34, 23);
-        ctx.fillStyle = '#1f1814';
-        ctx.fillRect(6, 14, 30, 5);
+        ctx.fillRect(4, 13, 34, 24);
+        ctx.fillStyle = '#16110e';
+        ctx.fillRect(5, 12, 32, 9);
+        ctx.fillStyle = '#182228';
+        ctx.fillRect(6, 13, 30, 7);
         ctx.fillStyle = signCol;
-        ctx.fillRect(8, 15, 26, 3);
-        // Striped shop awning
-        for (let ax = 0; ax < 34; ax += 4) {
-          ctx.fillStyle = (ax % 8 === 0) ? awningA : awningB;
-          ctx.fillRect(4 + ax, 19, 4, 4);
+        ctx.fillRect(6, 13, 30, 1);
+        ctx.fillRect(6, 19, 30, 1);
+        if (arch && label) {
+          const tw = arch.measureMicroText(label);
+          arch.drawMicroText(ctx, label, 6 + Math.floor((30 - tw) * 0.5), 14, '#fff8de');
         }
-        // Warm glowing storefront window & entry door
+
+        // Scalloped 3D striped shop awning + drop shadow onto glass
+        ctx.fillStyle = '#16110e';
+        ctx.fillRect(5, 25, 32, 1);
+        for (let ax = 0; ax < 34; ax += 3) {
+          const sw = Math.min(3, 34 - ax);
+          ctx.fillStyle = (((ax / 3) | 0) & 1) === 0 ? awningA : awningB;
+          ctx.fillRect(4 + ax, 21, sw, 4);
+        }
+
+        // Warm glowing storefront window (interior ceiling, pendant lamps, stocked shelves & glass glint)
+        ctx.fillStyle = '#5c4232';
+        ctx.fillRect(6, 25, 18, 2);
         ctx.fillStyle = '#fae09e';
-        ctx.fillRect(6, 24, 18, 10);
+        ctx.fillRect(6, 27, 18, 8);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(9, 26, 2, 1);
+        ctx.fillRect(18, 26, 2, 1);
         ctx.fillStyle = shelfCol;
-        ctx.fillRect(8, 27, 14, 2);
-        ctx.fillRect(8, 30, 14, 2);
-        ctx.fillStyle = '#334d54';
-        ctx.fillRect(26, 24, 10, 12);
-        ctx.fillStyle = '#90bfc2';
-        ctx.fillRect(27, 25, 8, 9);
+        ctx.fillRect(7, 30, 16, 2);
+        ctx.fillRect(7, 33, 16, 2);
+        // Framed glass entry door with reflection & brass handle
+        ctx.fillStyle = '#2d464d';
+        ctx.fillRect(26, 25, 10, 12);
+        ctx.fillStyle = '#8cc4c7';
+        ctx.fillRect(27, 26, 8, 9);
+        ctx.fillStyle = '#fae09e';
+        ctx.fillRect(28, 30, 6, 4);
+        ctx.fillStyle = '#fff8de';
+        ctx.fillRect(28, 27, 2, 1);
+        ctx.fillStyle = '#e3b664';
+        ctx.fillRect(34, 31, 1, 2);
+        // Tiny potted shrub by doorway
+        ctx.fillStyle = '#3a5429';
+        ctx.fillRect(3, 33, 3, 4);
+        ctx.fillStyle = '#8da352';
+        ctx.fillRect(3, 32, 2, 2);
         return canvas;
       };
-      this.props.miniStoreCafe   = makeMiniStore('#6e685e', '#4d3e34', '#466b4c', '#f2e2c4', '#e8c468', '#8c563a');
-      this.props.miniStoreLocks  = makeMiniStore('#786a5e', '#593b33', '#c95c48', '#fae2b4', '#ff9685', '#6cb0ad');
-      this.props.miniStoreBakery = makeMiniStore('#6e7573', '#47433c', '#528587', '#f7e6c4', '#8ce6e0', '#d99a4e');
+      this.props.miniStoreCafe   = makeMiniStore('#6e685e', '#4d3e34', '#466b4c', '#f2e2c4', '#e8c468', '#8c563a', 'CAFE');
+      this.props.miniStoreLocks  = makeMiniStore('#786a5e', '#593b33', '#c95c48', '#fae2b4', '#ff9685', '#6cb0ad', 'LOCK');
+      this.props.miniStoreBakery = makeMiniStore('#6e7573', '#47433c', '#528587', '#f7e6c4', '#8ce6e0', '#d99a4e', 'BAKE');
     }
   };
 
