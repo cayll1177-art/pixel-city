@@ -43,37 +43,31 @@ A handcrafted golden-hour panorama of **Seoul, South Korea** spanning 10+ interc
   <tr>
     <td align="center" width="50%">
       <img src="assets/highlights/namsan-summit.png" alt="N Seoul Tower, Palgakjeong & Summit Plaza" width="100%"><br>
-      <strong>Namsan Summit & Palgakjeong</strong><br>
-      <sub>N Seoul Tower · Octagonal Pavilion · 24H Store · Summit Plaza</sub>
+      <strong>Namsan Summit & Palgakjeong</strong>
     </td>
     <td align="center" width="50%">
       <img src="assets/highlights/han-river-lotte.png" alt="Lotte World Tower, Lotte World Theme Park & Seoul Dal" width="100%"><br>
-      <strong>Lotte World & Han River Skyline</strong><br>
-      <sub>Lotte World Tower · Seoul Dal Balloon · Gyro Drop · Magic Castle · Coaster & Viking</sub>
+      <strong>Lotte World & Han River Skyline</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="assets/highlights/airport-ddp-hanok.png" alt="International Airport, Seoul Station, DDP & Hanok Village" width="100%"><br>
-      <strong>Airport, Seoul Station, DDP & Hanok Village</strong><br>
-      <sub>Live Runway Takeoffs · Culture Station 284 & KTX · DDP LED Roses · 6 Traditional Hanoks</sub>
+      <strong>Airport, Seoul Station, DDP & Hanok Village</strong>
     </td>
     <td align="center" width="50%">
       <img src="assets/highlights/myeongdong-district.png" alt="Expanded Myeong-dong, Gothic Cathedral & Cable Cars" width="100%"><br>
-      <strong>Expanded Myeong-dong & Cable Cars</strong><br>
-      <sub>DAISO · OLIVE YOUNG · KPOP · Gothic Cathedral · Street-Food Alley · Dual Cable Cars</sub>
+      <strong>Expanded Myeong-dong & Cable Cars</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="assets/highlights/itaewon-haebangchon.png" alt="Itaewon Global Village Festival, Mosque & Shinheung Market" width="100%"><br>
-      <strong>Itaewon Global Village Festival & Haebangchon</strong><br>
-      <sub>12 Country Booths · World Flags · Live Stage · Central Mosque · Shinheung Market</sub>
+      <strong>Itaewon Global Village Festival & Haebangchon</strong>
     </td>
     <td align="center" width="50%">
       <img src="assets/highlights/namsan-park-autumn.png" alt="Namsan Bus Stop, Badminton Court & Autumn Foliage Grove" width="100%"><br>
-      <strong>Namsan Park & Autumn Foliage Grove</strong><br>
-      <sub>Bus Stop (01A/01B) · Mountain Brook · Badminton Court · Grand Stairs · Maple & Ginkgo</sub>
+      <strong>Namsan Park & Autumn Foliage Grove</strong>
     </td>
   </tr>
 </table>
