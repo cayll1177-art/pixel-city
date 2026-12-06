@@ -7,8 +7,9 @@
 ```text
 pixel-city/
 ├── index.html                 # Entry point and shared HUD frame
-├── style.css                  # 16-bit pixel UI styles and theme tokens
+├── assets/                    # Static media assets (favicon.svg, previews, highlights)
 ├── engine/                    # City-agnostic shared engine (no city-specific names or logic)
+│   ├── style.css              # 16-bit pixel UI styles and theme tokens
 │   ├── core.js                # PixelCity namespace, Manifest registry, MathUtils, ColorUtils, PathUtils, SoundEngine, InputManager
 │   ├── draw-utils.js          # DrawUtils 16-bit geometry, dithering, and clipping primitives
 │   ├── composer.js            # SceneComposer (Layer × Pass pipeline) & RegionMask (spatial region masking)

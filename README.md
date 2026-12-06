@@ -112,14 +112,14 @@ flowchart LR
 ```text
 pixel-city/
 ├── index.html                  # Shell viewport, minimal HUD & versioned script bootstrap
-├── style.css                   # Strict 16-bit retro UI theme tokens (0px radius)
-├── favicon.svg                 # 16×16 pixel-art SVG favicon
 ├── assets/
+│   ├── favicon.svg             # 16×16 pixel-art SVG favicon
 │   ├── pixel-city-seoul.gif    # 1280×720 animated pixel-screen preview
 │   ├── pixel-city-seoul.png    # Native 1280×720 Open Graph preview still
 │   ├── pixel-city-seoul-25s.mp4# 25-second 1280×720 30fps showcase video
 │   └── highlights/             # 2× nearest-neighbor district close-up crops
 ├── engine/
+│   ├── style.css               # Strict 16-bit retro UI theme tokens (0px radius)
 │   ├── core.js                 # Namespace, MathUtils, PolylineSampler, InputManager, SoundEngine
 │   ├── draw-utils.js           # Pixel-snapped geometry & Bayer dithering primitives
 │   ├── composer.js             # SceneComposer (3-Pass pipeline) & RegionMask spatial exclusion
