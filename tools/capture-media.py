@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Pixel City Official Showcase Media Generator (PNG, 10s 12fps GIF, 25s 30fps MP4).
+"""Pixel City Official Showcase Media Generator (PNG, 20s 12fps GIF, 25s 30fps MP4).
 
 Usage:
     python tools/capture-media.py <city_slug> [--only all|png|gif|mp4]
 
 Outputs into `assets/<city_slug>/`:
   - pixel-city-<city_slug>.png       (1280x720 crisp still frame)
-  - pixel-city-<city_slug>.gif       (1280x720, 12fps, 10s / 120 deterministic frames)
+  - pixel-city-<city_slug>.gif       (1280x720, 12fps, 20s / 240 deterministic frames)
   - pixel-city-<city_slug>-25s.mp4   (1280x720, 30fps, 25s / 750 deterministic frames, H.264 High)
 """
 
@@ -33,8 +33,8 @@ from _city_runner import (
 )
 
 GIF_FPS = 12
-GIF_DURATION_SEC = 10
-GIF_FRAMES = GIF_FPS * GIF_DURATION_SEC  # 120 frames
+GIF_DURATION_SEC = 20
+GIF_FRAMES = GIF_FPS * GIF_DURATION_SEC  # 240 frames
 
 MP4_FPS = 30
 MP4_DURATION_SEC = 25

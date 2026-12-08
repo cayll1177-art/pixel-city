@@ -34,7 +34,7 @@ pixel-city/
 ├── tools/                     # Automated QA, zoomed visual capture & deterministic media scripts
 │   ├── _city_runner.py        # Shared localhost server, Playwright & deterministic frame stepper helpers
 │   ├── qa-city.py             # Syntax, Zero-GC, geometry, 2x zoom, motion, switch & --ref QA
-│   └── capture-media.py       # Official 1280x720 PNG, 10s 12fps GIF & deterministic 25s 30fps MP4 generator
+│   └── capture-media.py       # Official 1280x720 PNG, 20s 12fps GIF & deterministic 25s 30fps MP4 generator
 └── docs/
     ├── agent/                 # Shared agent/developer guides and city generation playbook
     ├── <city_slug>/           # Optional city-specific documentation folder (named by city slug)

@@ -45,6 +45,20 @@
         'worlds/napoli/backdrop.js?v=1.0.0',
         'worlds/napoli/effects.js?v=1.0.0'
       ]
+    },
+    {
+      id: 'bang-bao',
+      name: 'Bang Bao',
+      country: 'Thailand',
+      title: 'Bang Bao Pier & Koh Chang Lagoon',
+      scripts: [
+        'worlds/bang-bao/map-config.js?v=1.0.0',
+        'worlds/bang-bao/sprites.js?v=1.0.0',
+        'worlds/bang-bao/backdrop-pass1.js?v=1.0.0',
+        'worlds/bang-bao/backdrop-pass2.js?v=1.0.0',
+        'worlds/bang-bao/backdrop-pass3.js?v=1.0.0',
+        'worlds/bang-bao/effects.js?v=1.0.0'
+      ]
     }
   ]);
 })(window);

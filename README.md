@@ -54,6 +54,14 @@ A Mediterranean `1280×720` racing panorama of Napoli & the Amalfi Coast featuri
   <img src="assets/napoli/pixel-city-napoli.gif" alt="Pixel City — Napoli Live 16-Bit Pixel Panorama" width="100%">
 </p>
 
+### Bang Bao, Koh Chang, Thailand
+
+A tropical `1280×720` lagoon panorama of Bang Bao Pier on Koh Chang — featuring wooden stilt shops & thatched seafood pavilions, the red-and-white harbor lighthouse, crescent sandy beach, lush jungle headlands, turquoise waters, and bobbing long-tail boats & island ferries. ([25s 720p Video](assets/bang-bao/pixel-city-bang-bao-25s.mp4))
+
+<p align="center">
+  <img src="assets/bang-bao/pixel-city-bang-bao.gif" alt="Pixel City — Bang Bao Live 16-Bit Pixel Panorama" width="100%">
+</p>
+
 ---
 
 ## Quick Start
@@ -99,7 +107,8 @@ pixel-city/
 │   ├── social-preview.png      # 1280×640 GitHub repository social preview
 │   ├── busan/                  # Busan overview media (GIF, PNG, 25s MP4)
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
-│   └── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
+│   ├── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
+│   └── bang-bao/               # Bang Bao overview media (GIF, PNG, 25s MP4)
 ├── engine/
 │   ├── style.css               # Strict 16-bit retro UI theme tokens (0px radius)
 │   ├── core.js                 # Namespace, MathUtils, PolylineSampler, InputManager, SoundEngine
@@ -119,11 +128,12 @@ pixel-city/
 │   ├── manifest.js             # Lightweight world catalog for O(1) lazy loading
 │   ├── busan/                  # Busan world pack (reference-image coastal panorama)
 │   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
-│   └── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
+│   ├── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
+│   └── bang-bao/               # Bang Bao, Koh Chang world pack (tropical stilt pier & lagoon panorama)
 ├── tools/
 │   ├── _city_runner.py         # Shared localhost server, Playwright & deterministic stepping helpers
 │   ├── qa-city.py              # Automated syntax, geometry, 2× zoom, motion, switch & --ref QA
-│   └── capture-media.py        # Official 1280×720 PNG, 10s 12fps GIF & 25s 30fps MP4 generator
+│   └── capture-media.py        # Official 1280×720 PNG, 20s 12fps GIF & 25s 30fps MP4 generator
 └── docs/
     ├── agent/                  # Architecture, coding standards, UI/UX & city generation playbook
     ├── <city_slug>/            # Optional per-city documentation folders

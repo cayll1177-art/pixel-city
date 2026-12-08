@@ -153,7 +153,7 @@ Once all 6 Scorecard axes pass, generate the city's official media bundle inside
 python tools/capture-media.py <city_slug>
 ```
 
-This produces `pixel-city-<city_slug>.png` (`1280×720`), `pixel-city-<city_slug>.gif` (`1280×720`, 12 fps, 10s), and `pixel-city-<city_slug>-25s.mp4` (`1280×720`, deterministic 30 fps, 25s / 750 frames, zero startup stutter).
+This produces `pixel-city-<city_slug>.png` (`1280×720`), `pixel-city-<city_slug>.gif` (`1280×720`, 12 fps, 20s), and `pixel-city-<city_slug>-25s.mp4` (`1280×720`, deterministic 30 fps, 25s / 750 frames, zero startup stutter).
 
 ### 4.4 Custom Dynamic Simulation Pattern (`world.createEntities`)
 
@@ -273,6 +273,6 @@ Requirements:
    - Round 1: Inspect `full.png` for layout, depth bands, and landmark silhouettes; refine.
    - Round 2: Inspect all 4 zoomed quadrant crops (`quad_nw/ne/sw/se.png`) for Dead Zones, seams, stray props, and color harmony; refine.
    - Round 3: Inspect `motion_t0/t3/t6.png` and verify 0 errors on repeated multi-city switching; polish until all 6 Scorecard axes pass.
-6. Generate official showcase media into `assets/<city_slug>/` via `python tools/capture-media.py <city_slug>` (PNG, 10s GIF, 25s 30fps MP4).
+6. Generate official showcase media into `assets/<city_slug>/` via `python tools/capture-media.py <city_slug>` (PNG, 20s GIF, 25s 30fps MP4).
 7. Add the city's overview GIF and 25s video link to `README.md` (overview visual only, no district close-up grids).
 ```
