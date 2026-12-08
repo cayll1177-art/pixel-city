@@ -21,6 +21,18 @@
         'worlds/seoul/backdrop.js?v=1.0.0',
         'worlds/seoul/effects.js?v=1.0.0'
       ]
+    },
+    {
+      id: 'napoli',
+      name: 'Napoli Racing',
+      country: 'Italy',
+      title: 'Mediterranean Racing Championship',
+      scripts: [
+        'worlds/napoli/map-config.js?v=1.0.0',
+        'worlds/napoli/sprites.js?v=1.0.0',
+        'worlds/napoli/backdrop.js?v=1.0.0',
+        'worlds/napoli/effects.js?v=1.0.0'
+      ]
     }
   ]);
 })(window);

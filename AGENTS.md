@@ -12,11 +12,11 @@ Check the relevant category guide first depending on the nature of your task.
 
 | Category | Document | Key Topics |
 | --- | --- | --- |
-| Architecture | [architecture.md](./docs/agent/architecture.md) | `engine/` vs `worlds/<city>/` separation principles, `SceneComposer`/`RegionMask`, manifest lazy loading, memory lifecycle |
+| Architecture | [architecture.md](./docs/agent/architecture.md) | `engine/` vs `worlds/<city>/`, per-city `assets/<city>/` & `docs/<city>/` layout, `SceneComposer`/`RegionMask`, manifest lazy loading |
 | Coding Standards | [coding-standards.md](./docs/agent/coding-standards.md) | Vanilla JS IIFE, Strict Zero-GC (no string/array/closure allocations), reusability, naming conventions |
 | UI / UX | [ui-ux-guidelines.md](./docs/agent/ui-ux-guidelines.md) | 16-bit pixel UI, user-centered HUD principles (no developer buttons), theme tokens |
-| Documentation & Git | [documentation-and-git.md](./docs/agent/documentation-and-git.md) | `docs/plan/` document set conventions, English commit & documentation policy |
-| World Pack Guide | [world-pack-guide.md](./docs/agent/world-pack-guide.md) | New city file structure, `manifest.js` registration, `SceneComposer` 3-Pass example, pre-ship checklist |
+| Documentation & Git | [documentation-and-git.md](./docs/agent/documentation-and-git.md) | `docs/plan/` conventions, per-city `assets/<city>/` & `docs/<city>/` organization, English commit & documentation policy |
+| World Pack Guide | [world-pack-guide.md](./docs/agent/world-pack-guide.md) | New city file structure, per-city media/docs folders, `manifest.js` registration, `SceneComposer` 3-Pass example, pre-ship checklist |
 | City Generation Playbook | [city-generation-playbook.md](./docs/agent/city-generation-playbook.md) | Seoul density benchmark, 2D district grid blueprint, 4-Stage iterative SOP, zoomed QA, pixel kits/`EffectsKit` reference |
 
 ---

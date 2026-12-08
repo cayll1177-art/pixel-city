@@ -43,6 +43,6 @@ The 60fps main loop (`Game.loop`, `EntityPool.updateAll`, `Renderer.render`, `Ef
 
 ## 4. Naming & Comment Conventions
 
-- **Namespace / Files**: Project name `Pixel City`, global object `PixelCity`, world pack directories in lowercase English city slugs (`seoul`, `tokyo`, `paris`).
+- **Namespace / Files**: Project name `Pixel City`, global object `PixelCity`, per-city directories (`worlds/<city_slug>/`, `assets/<city_slug>/`, `docs/<city_slug>/`) in lowercase English city slugs (`seoul`, `napoli`, `tokyo`, `paris`).
 - **Comments**: Avoid narrating obvious code; add concise comments only where intent matters (coordinate systems, layer ordering, invariants/constraints).
 - **User-Facing Messages**: Maintain user-facing guides, explanations, and error descriptions clearly in Korean (while keeping in-game English retro UI labels consistent with the brand tone).

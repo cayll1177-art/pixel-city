@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/pixel-city-seoul.gif" alt="Pixel City — Seoul Live 16-Bit Pixel Panorama" width="100%">
-</p>
-
 <h1 align="center">Pixel City</h1>
 
 <p align="center">
@@ -16,11 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="#featured-city-seoul">Seoul Showcase</a> ·
+  <a href="#featured-cities">Featured Cities</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#adding-a-new-city">Build a New City</a> ·
-  <a href="assets/pixel-city-seoul-25s.mp4">25s 720p Video</a>
+  <a href="#adding-a-new-city">Build a New City</a>
 </p>
 
 ---
@@ -31,46 +26,25 @@
 
 Every building facade, tiled roof, neon signboard, water reflection, moving vehicle, festival stage, and strolling citizen is synthesized at runtime through a city-agnostic engine and modular world packs loaded lazily on demand.
 
-> **25-Second Native 720p Video Showcase:** [`assets/pixel-city-seoul-25s.mp4`](assets/pixel-city-seoul-25s.mp4) (`1280×720`, 30 fps, pure pixel viewport)
-
 ---
 
-## Featured City: Seoul
+## Featured Cities
 
-A handcrafted golden-hour panorama of **Seoul, South Korea** spanning 10+ interconnected districts across `1280×720` native pixels — brought to life with 70+ NPCs, synchronized transit, watercraft, theme-park rides, live runway takeoffs, and sky fireworks.
+### Seoul, South Korea
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="assets/highlights/namsan-summit.png" alt="N Seoul Tower, Palgakjeong & Summit Plaza" width="100%"><br>
-      <strong>Namsan Summit & Palgakjeong</strong>
-    </td>
-    <td align="center" width="50%">
-      <img src="assets/highlights/han-river-lotte.png" alt="Lotte World Tower, Lotte World Theme Park & Seoul Dal" width="100%"><br>
-      <strong>Lotte World & Han River Skyline</strong>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="assets/highlights/airport-ddp-hanok.png" alt="International Airport, Seoul Station, DDP & Hanok Village" width="100%"><br>
-      <strong>Airport, Seoul Station, DDP & Hanok Village</strong>
-    </td>
-    <td align="center" width="50%">
-      <img src="assets/highlights/myeongdong-district.png" alt="Expanded Myeong-dong, Gothic Cathedral & Cable Cars" width="100%"><br>
-      <strong>Expanded Myeong-dong & Cable Cars</strong>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="assets/highlights/itaewon-haebangchon.png" alt="Itaewon Global Village Festival, Mosque & Shinheung Market" width="100%"><br>
-      <strong>Itaewon Global Village Festival & Haebangchon</strong>
-    </td>
-    <td align="center" width="50%">
-      <img src="assets/highlights/namsan-park-autumn.png" alt="Namsan Bus Stop, Badminton Court & Autumn Foliage Grove" width="100%"><br>
-      <strong>Namsan Park & Autumn Foliage Grove</strong>
-    </td>
-  </tr>
-</table>
+A golden-hour `1280×720` panorama of Seoul with live transit, watercraft, theme-park rides, runway takeoffs, and sky fireworks. ([25s 720p Video](assets/seoul/pixel-city-seoul-25s.mp4))
+
+<p align="center">
+  <img src="assets/seoul/pixel-city-seoul.gif" alt="Pixel City — Seoul Live 16-Bit Pixel Panorama" width="100%">
+</p>
+
+### Napoli, Italy
+
+A Mediterranean `1280×720` racing panorama of Napoli & the Amalfi Coast featuring live rally stages, express rail, coastal harbor traffic, and Mount Vesuvius.
+
+<p align="center">
+  <img src="assets/napoli/pixel-city-napoli.gif" alt="Pixel City — Napoli Live 16-Bit Pixel Panorama" width="100%">
+</p>
 
 ---
 
@@ -114,10 +88,9 @@ pixel-city/
 ├── index.html                  # Shell viewport, minimal HUD & versioned script bootstrap
 ├── assets/
 │   ├── favicon.svg             # 16×16 pixel-art SVG favicon
-│   ├── pixel-city-seoul.gif    # 1280×720 animated pixel-screen preview
-│   ├── pixel-city-seoul.png    # Native 1280×720 Open Graph preview still
-│   ├── pixel-city-seoul-25s.mp4# 25-second 1280×720 30fps showcase video
-│   └── highlights/             # 2× nearest-neighbor district close-up crops
+│   ├── social-preview.png      # 1280×640 GitHub repository social preview
+│   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
+│   └── napoli/                 # Napoli overview media (GIF, PNG)
 ├── engine/
 │   ├── style.css               # Strict 16-bit retro UI theme tokens (0px radius)
 │   ├── core.js                 # Namespace, MathUtils, PolylineSampler, InputManager, SoundEngine
@@ -135,9 +108,11 @@ pixel-city/
 │       └── foliage-kit.js      # Conifers, cypress, maple, ginkgo, broadleaf, pine & palm trees
 ├── worlds/
 │   ├── manifest.js             # Lightweight world catalog for O(1) lazy loading
-│   └── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
+│   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
+│   └── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
 └── docs/
     ├── agent/                  # Architecture, coding standards, UI/UX & city generation playbook
+    ├── <city_slug>/            # Optional per-city documentation folders
     └── plan/                   # Engineering audits and architecture roadmaps
 ```
 

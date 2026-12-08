@@ -17,6 +17,13 @@ Create a `worlds/<city_slug>/` directory containing the 4 modular files below (f
 | `backdrop.js` | Renders the cached `1280×720` city panorama across Pass 1 → Pass 2 → Pass 3(+) using `SceneComposer.defineBackdrop` with bespoke hand-crafted routines for all 10–15 hero landmarks |
 | `effects.js` | Implements city-specific kinetic landmark animations not covered by declarative `cfg.effects` (e.g., Ferris wheel rotation, sparkling tower lights, airport takeoffs, amusement rides, bridge lifts, festival spotlights — **Strict Zero-GC required**) |
 
+### 1.1 Per-City Media & Documentation Folders
+
+Every city-specific asset or document MUST be isolated inside a folder named after its lowercase `<city_slug>` (never placed directly in `assets/` or `docs/`):
+
+- **Media (`assets/<city_slug>/`)**: Store full-panorama showcase media such as `pixel-city-<city_slug>.gif` (`1280×720`, 12 fps animated overview), `pixel-city-<city_slug>.png`, and optional `.mp4` video. Keep `assets/` root strictly for shared project-wide assets (`favicon.svg`, `social-preview.png`). Do not create district close-up crop folders.
+- **Documentation (`docs/<city_slug>/`)**: Whenever a city requires dedicated reference docs, lore notes, or design sheets, place them inside `docs/<city_slug>/`.
+
 ---
 
 ## 2. Required `WorldPack` Contract (`map-config.js`)
@@ -156,3 +163,4 @@ Every new city must pass all 7 verification gates before completion:
    - Confirm `SpriteAtlas.props`, `worldSprites`, and `extraSheet` dispose cleanly on city switch and rebuild cleanly on re-entry.
 6. **English Code & Documentation Consistency**: Write all comments, identifiers, signage defaults, lore pages, and documentation in clean English.
 7. **Shared Kit Promotion**: Whenever a new pixel structure, tree species, vehicle, or effect is reusable across 2+ cities, promote it into `engine/kits/` or `engine/effects-kit.js` and document it in [city-generation-playbook.md](./city-generation-playbook.md).
+8. **Per-City Media & README Registration**: Save the city's full-panorama animated GIF (`assets/<city_slug>/pixel-city-<city_slug>.gif`) and still (`assets/<city_slug>/pixel-city-<city_slug>.png`) under `assets/<city_slug>/`, and add the city's overview visual to `README.md` (full-panorama overviews only—no district close-up grids).

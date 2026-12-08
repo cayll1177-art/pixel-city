@@ -19,7 +19,15 @@ When planning major architectural changes, rebranding, new features, or multi-ci
 - Persistent rules—such as coding standards, architecture, UI/UX, and world-pack authoring—must be organized into category-specific Markdown files under `docs/agent/`.
 - Register a link in the root `AGENTS.md` whenever a new category guide is added.
 
-## 3. Git Commit & Documentation Language Policy
+## 3. Per-City Asset & Documentation Organization
+
+As new cities are added to `Pixel City`, all city-specific files MUST be isolated in folders named after the lowercase city slug (`<city_slug>`):
+
+- **Assets (`assets/<city_slug>/`)**: Store city-specific overview media (`pixel-city-<city_slug>.gif`, `pixel-city-<city_slug>.png`, optional `.mp4`) inside `assets/<city_slug>/` (e.g., `assets/seoul/`, `assets/napoli/`). Reserve the `assets/` root exclusively for shared repository assets (`favicon.svg`, `social-preview.png`).
+- **City-Specific Docs (`docs/<city_slug>/`)**: Place any city-specific documentation inside `docs/<city_slug>/` so shared guides in `docs/agent/` remain city-agnostic.
+- **README Showcase Policy**: `README.md` displays only full-panorama overview visuals per city (animated GIFs / wide stills) rather than district-by-district close-up grids.
+
+## 4. Git Commit & Documentation Language Policy
 
 - **Language**: All Git commit messages, source code comments, and repository documentation must be written in **English**.
 - **Commit Format**: Conventional Commits prefix + concise English summary

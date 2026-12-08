@@ -7,7 +7,8 @@
 ```text
 pixel-city/
 ├── index.html                 # Entry point and shared HUD frame
-├── assets/                    # Static media assets (favicon.svg, previews, highlights)
+├── assets/                    # Shared static media (favicon.svg, social-preview.png) & per-city folders
+│   └── <city_slug>/           # City-specific media (e.g., assets/seoul/, assets/napoli/: overview GIF/PNG/MP4)
 ├── engine/                    # City-agnostic shared engine (no city-specific names or logic)
 │   ├── style.css              # 16-bit pixel UI styles and theme tokens
 │   ├── core.js                # PixelCity namespace, Manifest registry, MathUtils, ColorUtils, PathUtils, SoundEngine, InputManager
@@ -25,13 +26,14 @@ pixel-city/
 │   └── renderer.js            # MapBackdrop/Renderer singleton buffers, Game loop, ?dev=1 inspection mode, O(1) manifest lazy loader
 ├── worlds/
 │   ├── manifest.js            # Lightweight city catalog metadata (keeps initial load O(1))
-│   └── <city_slug>/           # Per-city world pack (e.g., worlds/seoul/)
+│   └── <city_slug>/           # Per-city world pack (e.g., worlds/seoul/, worlds/napoli/)
 │       ├── map-config.js      # palette, regions, walkableZones, colliders, landmarks, perspective, extraSkins, npcSpawns, effects
 │       ├── sprites.js         # City-specific landmark/prop offscreen sprites (world.buildSprites)
 │       ├── backdrop.js        # SceneComposer-based Pass 1~3+ backdrop layer drawing
 │       └── effects.js         # City-specific signature live effects (Zero-GC)
 └── docs/
     ├── agent/                 # Shared agent/developer guides and city generation playbook
+    ├── <city_slug>/           # Optional city-specific documentation folder (named by city slug)
     └── plan/                  # Timestamped plan document sets
 ```
 
