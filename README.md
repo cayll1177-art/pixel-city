@@ -32,10 +32,10 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
 
 ### Busan, South Korea
 
-A sunlit coastal `1280×720` panorama of Busan built with the Reference-Image Pipeline — featuring Gwangan Bridge, Haeundae LCT & Beach, Blueline Park 3D Sky Capsules, Yongdusan Park (Busan Tower & Palgakjeong), Gamcheon Culture Village, Jagalchi Fish Market, Oryukdo Islands, and a 3D KTX train passing beneath the station canopy.
+A sunlit coastal `1280×720` panorama of Busan built with the Reference-Image Pipeline — featuring Gwangan Bridge, Haeundae LCT & Beach, Blueline Park 3D Sky Capsules, Yongdusan Park (Busan Tower & Palgakjeong), Gamcheon Culture Village, Jagalchi Fish Market, Oryukdo Islands, and a 3D KTX train passing beneath the station canopy. ([25s 720p Video](assets/busan/pixel-city-busan-25s.mp4))
 
 <p align="center">
-  <img src="assets/busan/pixel-city-busan.png" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
+  <img src="assets/busan/pixel-city-busan.gif" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
 </p>
 
 ### Seoul, South Korea
@@ -97,7 +97,7 @@ pixel-city/
 ├── assets/
 │   ├── favicon.svg             # 16×16 pixel-art SVG favicon
 │   ├── social-preview.png      # 1280×640 GitHub repository social preview
-│   ├── busan/                  # Busan overview media (PNG)
+│   ├── busan/                  # Busan overview media (GIF, PNG, 25s MP4)
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
 │   └── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
 ├── engine/
