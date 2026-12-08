@@ -18,7 +18,7 @@
   --ui-danger: #b95343;
   --screen-max-w: 1280px;
   --screen-max-h: 720px;
-  --screen-fit-w: min(1280px, calc(100vw - 16px), calc((100vh - 72px) * 1.777778));
+  --screen-fit-w: min(1280px, calc(100vw - 16px), calc((100vh - 60px) * 1.777778));
 }
 
 * {
@@ -97,8 +97,8 @@ body {
 
 .hud-title-svg {
   display: block;
-  width: 324px;
-  height: 48px;
+  width: 243px;
+  height: 36px;
   image-rendering: pixelated;
 }
 
@@ -108,7 +108,7 @@ body {
   aspect-ratio: 16 / 9;
   flex: 0 0 auto;
   max-width: var(--screen-max-w);
-  max-height: min(var(--screen-max-h), calc(100vh - 72px));
+  max-height: min(var(--screen-max-h), calc(100vh - 60px));
   background-color: #19130f;
   border: 2px solid var(--ui-border-inner);
   outline: 2px solid var(--ui-border-outer);
