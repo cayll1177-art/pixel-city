@@ -28,9 +28,13 @@ pixel-city/
 │   ├── manifest.js            # Lightweight city catalog metadata (keeps initial load O(1))
 │   └── <city_slug>/           # Per-city world pack (e.g., worlds/seoul/, worlds/napoli/)
 │       ├── map-config.js      # palette, regions, walkableZones, colliders, landmarks, perspective, extraSkins, npcSpawns, effects
-│       ├── sprites.js         # City-specific landmark/prop offscreen sprites (world.buildSprites)
+│       ├── sprites.js         # City-specific landmark/prop offscreen sprites (world.buildSprites) & optional world.createEntities
 │       ├── backdrop.js        # SceneComposer-based Pass 1~3+ backdrop layer drawing
 │       └── effects.js         # City-specific signature live effects (Zero-GC)
+├── tools/                     # Automated QA, zoomed visual capture & deterministic media scripts
+│   ├── _city_runner.py        # Shared localhost server, Playwright & deterministic frame stepper helpers
+│   ├── qa-city.py             # Syntax, Zero-GC, geometry, 2x quadrant zoom, motion & switch regression QA
+│   └── capture-media.py       # Official 1280x720 PNG, 10s 12fps GIF & deterministic 25s 30fps MP4 generator
 └── docs/
     ├── agent/                 # Shared agent/developer guides and city generation playbook
     ├── <city_slug>/           # Optional city-specific documentation folder (named by city slug)

@@ -110,6 +110,10 @@ pixel-city/
 │   ├── manifest.js             # Lightweight world catalog for O(1) lazy loading
 │   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
 │   └── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
+├── tools/
+│   ├── _city_runner.py         # Shared localhost server, Playwright & deterministic stepping helpers
+│   ├── qa-city.py              # Automated syntax, geometry, 2× quadrant zoom, motion & switch QA
+│   └── capture-media.py        # Official 1280×720 PNG, 10s 12fps GIF & 25s 30fps MP4 generator
 └── docs/
     ├── agent/                  # Architecture, coding standards, UI/UX & city generation playbook
     ├── <city_slug>/            # Optional per-city documentation folders
@@ -143,8 +147,8 @@ Append `?dev=1` to the URL to unlock calibration and visual QA tools (isolated f
 
 Pixel City is built to expand across world cities without modifying `engine/`. Follow the comprehensive guides in [`docs/agent/`](docs/agent/) to match Seoul's visual density and living-world standard:
 
-- [City Generation Playbook (Seoul Density Benchmark & SOP)](docs/agent/city-generation-playbook.md)
-- [World Pack Authoring Guide](docs/agent/world-pack-guide.md)
+- [City Generation Playbook (Quality Benchmark, 3-Round Iteration SOP & AI Prompt Template)](docs/agent/city-generation-playbook.md)
+- [World Pack Authoring Guide (`MAP_CONFIG` Schema, Lifecycle Rules & Pre-Ship Checklist)](docs/agent/world-pack-guide.md)
 - [Architecture Guide](docs/agent/architecture.md)
 - [Coding Standards](docs/agent/coding-standards.md)
 - [UI / UX Guidelines](docs/agent/ui-ux-guidelines.md)

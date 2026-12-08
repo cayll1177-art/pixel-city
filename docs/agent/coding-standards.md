@@ -37,6 +37,8 @@ The 60fps main loop (`Game.loop`, `EntityPool.updateAll`, `Renderer.render`, `Ef
 ### 3.3 Offscreen Canvas Reuse & Explicit Disposal
 - **Singleton Buffer Reuse**: Allocate `MapBackdrop.canvas` and `Renderer.bufferCanvas` once and reuse them, updating `width`/`height` only when resolution changes.
 - **Reclaiming Memory on World Switch**: Immediately before switching worlds, `SpriteAtlas.disposeWorld()` sets `canvas.width = 0; canvas.height = 0;` on all world-specific offscreen canvases (`SpriteAtlas.props`, `SpriteAtlas.worldSprites`, `SpriteAtlas.extraSheet`) to release browser raster memory promptly.
+- **Re-Entry Cache Safety**: Every city's `world.buildSprites(atlas, cfg)` is invoked on every re-entry; always rebuild sprites cleanly or verify `canvas.width > 0 && canvas.height > 0` before drawing/reusing any module-cached canvas so switching cities never throws `InvalidStateError`.
+- **Global Listener Isolation**: Because all world packs share one browser `window`, any global `window`/`document` listener added by a world pack MUST check `if (PixelCity.activeWorld !== world) return;` at entry.
 - **Preserve Pixel Crispness**: Maintain `imageSmoothingEnabled = false` on all canvas contexts and use integer coordinates (`Math.round()` / `Math.floor()`). Never use `createLinearGradient` or `shadowBlur`.
 
 ---
@@ -45,4 +47,4 @@ The 60fps main loop (`Game.loop`, `EntityPool.updateAll`, `Renderer.render`, `Ef
 
 - **Namespace / Files**: Project name `Pixel City`, global object `PixelCity`, per-city directories (`worlds/<city_slug>/`, `assets/<city_slug>/`, `docs/<city_slug>/`) in lowercase English city slugs (`seoul`, `napoli`, `tokyo`, `paris`).
 - **Comments**: Avoid narrating obvious code; add concise comments only where intent matters (coordinate systems, layer ordering, invariants/constraints).
-- **User-Facing Messages**: Maintain user-facing guides, explanations, and error descriptions clearly in Korean (while keeping in-game English retro UI labels consistent with the brand tone).
+- **Language Consistency**: Write repository documentation, Git commit messages, code comments, and in-game retro UI labels/lore in clean English (see [documentation-and-git.md](./documentation-and-git.md)).

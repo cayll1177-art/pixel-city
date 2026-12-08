@@ -55,6 +55,65 @@ PixelCity.registerWorld('<city_slug>', {
 | `extraSkins` | Array of city-specific NPC skin palettes extending the 9 shared skins (`0..8`). Packed into a single `SpriteAtlas.extraSheet` and referenced from index `9`. |
 | `npcSpawns[].traits` | Built-in trait names (`'photographer'`, `'busker'`, `'umbrella'`) or custom traits registered via `EntityFactory.registerTrait(name, { init, update, render })`. |
 
+### 2.2 Minimal `MAP_CONFIG` Schema Reference
+
+Every `worlds/<city_slug>/map-config.js` follows this exact field structure (values shown are minimal structural examples):
+
+```js
+const MAP_CONFIG = {
+  width: 1280,
+  height: 720,
+  zoomLevels: [1],
+  defaultZoomIndex: 0,
+  defaultZoneName: 'Central Plaza',
+  palette: { outline: '#16110e', lampGlow: '#ffe08f', /* city mood tokens */ },
+  spawn: { x: 640, y: 520, dir: 'down' },
+  perspective: { minY: 340, maxY: 700, minScale: 0.80, maxScale: 1.06 },
+  regions: [
+    { tag: 'water', polygon: [[0, 220], [1280, 220], [1280, 310], [0, 310]] },
+    { tag: 'plaza', rect: [420, 400, 440, 200] }
+  ],
+  walkableZones: [
+    { id: 'main_plaza', name: 'Central Plaza', polygon: [[420, 400], [860, 400], [860, 600], [420, 600]] }
+  ],
+  colliders: [
+    { id: 'fountain_col', label: 'Central Fountain', x: 610, y: 480, w: 60, h: 32 }
+  ],
+  foregroundProps: [
+    { id: 'fountain_prop', type: 'fountain', x: 604, y: 452, yBase: 512 }
+  ],
+  landmarks: [
+    {
+      id: 'central_fountain',
+      name: 'Central Fountain',
+      x: 640, y: 526, radius: 44,
+      pages: [
+        'First lore page describing the landmark and its architectural history.',
+        'Second lore page highlighting local street life and surroundings.'
+      ]
+    }
+  ],
+  npcSpawns: [
+    {
+      id: 'npc_stroller_1', skin: 2, x: 520, y: 510, dir: 'right', speed: 34, pauseTime: 2.0,
+      traits: ['photographer'],
+      waypoints: [{ x: 520, y: 510 }, { x: 740, y: 510 }, { x: 680, y: 560 }]
+    }
+  ],
+  effects: {
+    trafficLanes: [], pathVehicles: [], crowdStreams: [], watercraft: [],
+    flickerLights: [], beacons: [], mediaFacades: [], fireworks: [], weather: { type: 'none' }
+  }
+};
+```
+
+### 2.3 Common Engine Lifecycle & World-Switch Contracts
+
+Because all cities share a single browser page and `SpriteAtlas.disposeWorld()` reclaims offscreen memory on every city switch, every world pack MUST follow these two rules:
+
+1. **Disposed-Canvas Re-Entry Safety (`sprites.js`)**: When switching away from a city, `SpriteAtlas.disposeWorld()` sets `canvas.width = 0; canvas.height = 0;` on every canvas stored in `atlas.props` and `atlas.worldSprites`. Therefore, inside `world.buildSprites(atlas, cfg)`, either **rebuild offscreen sprites fresh on every invocation** or explicitly validate `canvas.width > 0 && canvas.height > 0` before reusing any module-scoped cache—and guard `ctx.drawImage(sprite, ...)` against `0×0` canvases.
+2. **Active-World Event Listener Guard (`effects.js`)**: Never register standalone `window.addEventListener('load', ...)` boot handlers. If a world pack attaches any global `window` or `document` event listener (e.g., optional keyboard shortcuts), guard the top of the handler with `if (PixelCity.activeWorld !== world) return;` so events never leak into other cities.
+
 ---
 
 ## 3. Manifest Registration (`worlds/manifest.js`) — O(1) Lazy Loading
@@ -79,7 +138,7 @@ PixelCity.registerManifest([
 ]);
 ```
 
-Once registered, the city automatically appears in `#hud-city-select` and loads on demand when selected or opened via `?city=<city_slug>`.
+Once registered, the city automatically appears in `#hud-city-select` formatted as **`NAME, COUNTRY`** in uppercase (e.g., `SEOUL, KOREA`, `NAPOLI, ITALY`) and loads on demand when selected or opened via `?city=<city_slug>`. Keep `name` (concise city name) and `country` identical between `worlds/manifest.js` and `worlds/<city_slug>/map-config.js` so the selector label stays consistent before and after lazy loading.
 
 ---
 
@@ -152,15 +211,18 @@ Every new city must pass all 7 verification gates before completion:
 
 1. **Zero Engine Coupling**: Confirm `?city=<city_slug>` and runtime city switching work with **zero city-specific edits** in `engine/`.
 2. **Seoul Density Benchmark Met**: Verify `8–12` distinct districts across `1280×720`, `10–15` bespoke hand-drawn hero landmarks, `15–25` crisp signs, `4+` everyday-life cultural hubs, `45–75+` NPCs, and `8–12` concurrent live animation layers (see [city-generation-playbook.md](./city-generation-playbook.md)).
-3. **Automated Geometry & Walkability Integrity**: Run a Node geometry check against `worlds/<city_slug>/map-config.js` confirming:
-   - `spawn` is inside `walkableZones` and outside all `colliders`.
-   - **0** `landmarks` lie outside `walkableZones` or inside `colliders`.
-   - **0** plaza `npcSpawns` start inside `colliders`.
-4. **Zoomed 4-Quadrant Browser QA**: Verify `?city=<city_slug>` in a live browser (`0` console errors, `100%` HTTP 200 OK) and inspect **2× zoomed crops of NW, NE, SW, SE quadrants** to confirm zero stray lamps on roofs, zero foliage encroachments on roads/water, harmonious color saturation, crisp district boundaries, and zero Dead Zones.
+3. **Automated QA & Multi-City Switch Regression (`tools/qa-city.py`)**: Run `python tools/qa-city.py <city_slug>` and verify exit code `0`:
+   - `0` JS syntax errors across `manifest.js` and `worlds/<city_slug>/*.js`.
+   - `spawn` inside `walkableZones` and outside all `colliders`; **0** unreachable `landmarks`; **0** plaza `npcSpawns` overlapping `colliders`.
+   - `0` dynamic `rgba(...)`/`hsla(...)` allocations in `effects.js` and `0` console/page/HTTP errors across repeated & rapid multi-city switching (`disposeWorld()` re-entry check).
+4. **Minimum 3-Round Zoomed Visual & Motion QA**: Visually inspect the artifacts emitted by `tools/qa-city.py <city_slug>` across at least 3 autonomous refinement rounds:
+   - `full.png` (silhouette, depth bands, grid coverage)
+   - `quad_nw.png`, `quad_ne.png`, `quad_sw.png`, `quad_se.png` (2× nearest-neighbor zoom: zero stray lamps, zero foliage encroachments, harmonious saturation, crisp district boundaries, zero Dead Zones)
+   - `motion_t0.png`, `motion_t3.png`, `motion_t6.png` (live vehicles, watercraft, NPCs, and effects visibly moving smoothly with clean Y-sorting).
 5. **Strict Zero-GC & Lifecycle Compliance**:
    - **0** dynamic `rgba(...)` / `hsla(...)` string concatenations and **0** per-frame array/object/closure allocations in `effects.js`.
-   - No standalone `window.addEventListener('load', ...)` boot handlers inside `effects.js`.
-   - Confirm `SpriteAtlas.props`, `worldSprites`, and `extraSheet` dispose cleanly on city switch and rebuild cleanly on re-entry.
+   - No standalone `window.addEventListener('load', ...)` boot handlers; any global event listener guards `if (PixelCity.activeWorld !== world) return;`.
+   - Confirm `buildSprites(atlas, cfg)` rebuilds cleanly after `SpriteAtlas.disposeWorld()` zeroes out `props`, `worldSprites`, and `extraSheet`.
 6. **English Code & Documentation Consistency**: Write all comments, identifiers, signage defaults, lore pages, and documentation in clean English.
 7. **Shared Kit Promotion**: Whenever a new pixel structure, tree species, vehicle, or effect is reusable across 2+ cities, promote it into `engine/kits/` or `engine/effects-kit.js` and document it in [city-generation-playbook.md](./city-generation-playbook.md).
-8. **Per-City Media & README Registration**: Save the city's full-panorama animated GIF (`assets/<city_slug>/pixel-city-<city_slug>.gif`) and still (`assets/<city_slug>/pixel-city-<city_slug>.png`) under `assets/<city_slug>/`, and add the city's overview visual to `README.md` (full-panorama overviews only—no district close-up grids).
+8. **Per-City Media & README Registration**: Run `python tools/capture-media.py <city_slug>` to generate `pixel-city-<city_slug>.png`, `pixel-city-<city_slug>.gif` (`1280×720`, 12 fps, 10s), and `pixel-city-<city_slug>-25s.mp4` (`1280×720`, deterministic 30 fps, 25s) inside `assets/<city_slug>/`, and register the city's overview visual + 25s video link in `README.md` (full-panorama overviews only—no district close-up grids).
