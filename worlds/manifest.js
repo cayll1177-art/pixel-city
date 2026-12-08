@@ -13,7 +13,7 @@
     {
       id: 'seoul',
       name: 'Seoul',
-      country: 'South Korea',
+      country: 'Korea',
       title: 'Namsan & Seoul Panorama',
       scripts: [
         'worlds/seoul/map-config.js?v=1.0.0',
@@ -24,7 +24,7 @@
     },
     {
       id: 'napoli',
-      name: 'Napoli Racing',
+      name: 'Napoli',
       country: 'Italy',
       title: 'Mediterranean Racing Championship',
       scripts: [

@@ -520,7 +520,9 @@
         const id = catalogIds[i];
         const pack = PixelCity.Worlds[id];
         const manifestEntry = _findManifestEntry(id);
-        const label = (pack && pack.name) || (manifestEntry && manifestEntry.name) || id;
+        const name = (pack && pack.name) || (manifestEntry && manifestEntry.name) || id;
+        const country = (pack && pack.country) || (manifestEntry && manifestEntry.country) || '';
+        const label = country ? (name + ', ' + country) : name;
         const opt = document.createElement('option');
         opt.value = id;
         opt.textContent = String(label).toUpperCase();

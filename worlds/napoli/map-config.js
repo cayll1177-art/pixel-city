@@ -658,7 +658,7 @@
 
   var MAP_CONFIG = {
     id: 'napoli',
-    name: 'Napoli Racing',
+    name: 'Napoli',
     title: 'Mediterranean Racing Championship',
     country: 'Italy',
     width: 1280,
@@ -681,7 +681,7 @@
 
   var WORLD_DEF = {
     id: 'napoli',
-    name: 'Napoli Racing',
+    name: 'Napoli',
     country: 'Italy',
     title: 'Mediterranean Racing Championship',
     defaultZoneName: 'Racing Service Park',

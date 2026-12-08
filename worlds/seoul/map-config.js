@@ -1129,7 +1129,7 @@
   PixelCity.registerWorld('seoul', {
     id: 'seoul',
     name: 'Seoul',
-    country: 'South Korea',
+    country: 'Korea',
     title: 'Namsan & Seoul Panorama',
     defaultZoneName: 'Namsan Mountain',
     theme: null,
