@@ -18,7 +18,7 @@
   --ui-danger: #b95343;
   --screen-max-w: 1280px;
   --screen-max-h: 720px;
-  --screen-fit-w: min(1280px, calc(100vw - 16px), calc((100vh - 52px) * 1.777778));
+  --screen-fit-w: min(1280px, calc(100vw - 16px), calc((100vh - 72px) * 1.777778));
 }
 
 * {
@@ -90,13 +90,16 @@ body {
   grid-column: 2;
   justify-self: center;
   margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 28px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--ui-text);
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.hud-title-svg {
+  display: block;
+  width: 324px;
+  height: 48px;
+  image-rendering: pixelated;
 }
 
 .viewport-frame {
@@ -105,7 +108,7 @@ body {
   aspect-ratio: 16 / 9;
   flex: 0 0 auto;
   max-width: var(--screen-max-w);
-  max-height: min(var(--screen-max-h), calc(100vh - 52px));
+  max-height: min(var(--screen-max-h), calc(100vh - 72px));
   background-color: #19130f;
   border: 2px solid var(--ui-border-inner);
   outline: 2px solid var(--ui-border-outer);
@@ -481,10 +484,9 @@ kbd {
   .hud-city-select {
     font-size: 10px;
   }
-  .hud-title {
-    font-size: 11px;
-    line-height: 24px;
-    letter-spacing: 1.5px;
+  .hud-title-svg {
+    width: 162px;
+    height: 24px;
   }
 }
 
