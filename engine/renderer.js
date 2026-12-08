@@ -126,10 +126,8 @@
     resize() {
       if (!this.displayCanvas || !PixelCity.activeWorld) return;
       const cfg = getConfig();
-      const rect = this.displayCanvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.max(cfg.width, Math.round(rect.width * dpr));
-      const targetH = Math.max(cfg.height, Math.round(rect.height * dpr));
+      const targetW = cfg.viewportWidth || 1280;
+      const targetH = cfg.viewportHeight || 720;
       if (this.displayCanvas.width !== targetW || this.displayCanvas.height !== targetH) {
         this.displayCanvas.width = targetW;
         this.displayCanvas.height = targetH;

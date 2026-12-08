@@ -16,6 +16,9 @@
   --ui-olive: #688044;
   --ui-teal: #3f6a70;
   --ui-danger: #b95343;
+  --screen-max-w: 1280px;
+  --screen-max-h: 720px;
+  --screen-fit-w: min(1280px, calc(100vw - 16px), calc((100vh - 52px) * 1.777778));
 }
 
 * {
@@ -73,8 +76,8 @@ body {
 }
 
 .top-hud-bar {
-  width: 100%;
-  max-width: calc((100vh - 52px) * 1.7778);
+  width: var(--screen-fit-w);
+  max-width: var(--screen-max-w);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -85,10 +88,11 @@ body {
 
 .viewport-frame {
   position: relative;
-  width: 100%;
-  flex: 1 1 auto;
-  max-width: calc((100vh - 52px) * 1.7778);
-  max-height: calc(100vw / 1.7778);
+  width: var(--screen-fit-w);
+  aspect-ratio: 16 / 9;
+  flex: 0 0 auto;
+  max-width: var(--screen-max-w);
+  max-height: min(var(--screen-max-h), calc(100vh - 52px));
   background-color: #19130f;
   border: 2px solid var(--ui-border-inner);
   outline: 2px solid var(--ui-border-outer);
