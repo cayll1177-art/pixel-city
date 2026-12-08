@@ -40,7 +40,7 @@ A golden-hour `1280×720` panorama of Seoul with live transit, watercraft, theme
 
 ### Napoli, Italy
 
-A Mediterranean `1280×720` racing panorama of Napoli & the Amalfi Coast featuring live rally stages, express rail, coastal harbor traffic, and Mount Vesuvius.
+A Mediterranean `1280×720` racing panorama of Napoli & the Amalfi Coast featuring live rally stages, express rail, coastal harbor traffic, and Mount Vesuvius. ([25s 720p Video](assets/napoli/pixel-city-napoli-25s.mp4))
 
 <p align="center">
   <img src="assets/napoli/pixel-city-napoli.gif" alt="Pixel City — Napoli Live 16-Bit Pixel Panorama" width="100%">
@@ -90,7 +90,7 @@ pixel-city/
 │   ├── favicon.svg             # 16×16 pixel-art SVG favicon
 │   ├── social-preview.png      # 1280×640 GitHub repository social preview
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
-│   └── napoli/                 # Napoli overview media (GIF, PNG)
+│   └── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
 ├── engine/
 │   ├── style.css               # Strict 16-bit retro UI theme tokens (0px radius)
 │   ├── core.js                 # Namespace, MathUtils, PolylineSampler, InputManager, SoundEngine
