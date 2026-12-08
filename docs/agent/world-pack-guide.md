@@ -2,7 +2,7 @@
 
 This guide defines the standard directory layout, `WorldPack` contract, manifest registration, 3-Pass composition pattern, and verification checklist for adding a new city (e.g., `london`, `paris`, `tokyo`, `venice`, `newyork`).
 
-Always pair this technical reference with the **Seoul Quantitative Density Benchmark, 2D District Grid Planning, and Multi-Round Zoomed QA workflow** in [city-generation-playbook.md](./city-generation-playbook.md).
+Always pair this technical reference with the **Seoul Quantitative Density Benchmark, 2D District Grid Planning, and Multi-Round Zoomed QA workflow** in [city-generation-playbook.md](./city-generation-playbook.md). When recreating a city from a visual reference image, also follow [reference-image-pipeline.md](./reference-image-pipeline.md).
 
 ---
 

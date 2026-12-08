@@ -3,6 +3,7 @@
 
 Usage:
     python tools/qa-city.py <city_slug> [--out <dir>] [--skip-switch]
+    python tools/qa-city.py <city_slug> --ref <image_path> [--prep-only] [--out <dir>]
 
 Performs:
   1. JS syntax checks (`node --check`) on manifest and world pack scripts.
@@ -11,12 +12,16 @@ Performs:
   4. Native 1280x720 full render + 4x 2x-zoomed quadrant crops (NW/NE/SW/SE)
      + 3 multi-frame motion snapshots (t=0s, t=3s, t=6s) with live-motion delta check.
   5. Multi-city repeated & rapid switch regression test (0 console/page errors).
+  6. Optional reference-image preprocessing (`--ref`, `--prep-only`) and quantitative
+     comparison (`ref_1280x720.png`, `ref_grid.png`, `compare_ref_vs_render.png`,
+     `diff_heatmap.png`, `quad_ref_*.png`, layout_sim / rgb_corr / pixel_sim / MAE).
 """
 
 from __future__ import annotations
 
 import argparse
 import io
+import math
 import re
 import subprocess
 import sys
@@ -24,7 +29,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 from playwright.sync_api import sync_playwright
 
 from _city_runner import (
@@ -98,12 +103,135 @@ def save_quadrant_crops(full_png: bytes, out_dir: Path) -> None:
 def compute_mean_diff(png_a: bytes, png_b: bytes) -> float:
     im_a = Image.open(io.BytesIO(png_a)).convert("RGB")
     im_b = Image.open(io.BytesIO(png_b)).convert("RGB")
+    return compute_image_mae(im_a, im_b)
+
+
+def compute_image_mae(im_a: Image.Image, im_b: Image.Image) -> float:
     diff = ImageChops.difference(im_a, im_b)
     hist = diff.histogram()
     # Histogram has 3*256 bins (R, G, B); compute mean absolute channel delta
     total_pixels = im_a.size[0] * im_a.size[1] * 3
     weighted_sum = sum((i % 256) * count for i, count in enumerate(hist))
     return weighted_sum / max(1, total_pixels)
+
+
+def compute_rgb_correlation(im_a: Image.Image, im_b: Image.Image) -> float:
+    """Compute Pearson RGB correlation (%) on downsampled 160x90 images."""
+    a_bytes = im_a.resize((160, 90), Image.Resampling.BILINEAR).tobytes()
+    b_bytes = im_b.resize((160, 90), Image.Resampling.BILINEAR).tobytes()
+    n = len(a_bytes)
+    if n == 0:
+        return 0.0
+    mean_a = sum(a_bytes) / n
+    mean_b = sum(b_bytes) / n
+    cov = 0.0
+    var_a = 0.0
+    var_b = 0.0
+    for xa, xb in zip(a_bytes, b_bytes):
+        da = xa - mean_a
+        db = xb - mean_b
+        cov += da * db
+        var_a += da * da
+        var_b += db * db
+    denom = math.sqrt(var_a * var_b)
+    if denom <= 1e-9:
+        return 0.0
+    return (cov / denom) * 100.0
+
+
+def build_heatmap_image(ref_img: Image.Image, render_img: Image.Image) -> Image.Image:
+    """Build a 1280x720 per-pixel MAE heatmap (black/blue=low, yellow/red=high)."""
+    diff_gray = ImageChops.difference(ref_img, render_img).convert("L")
+    # Boost sensitivity slightly so subtle tonal errors remain visible
+    lut_r: list[int] = []
+    lut_g: list[int] = []
+    lut_b: list[int] = []
+    for i in range(256):
+        t = min(1.0, (i / 255.0) * 2.2)
+        if t < 0.33:
+            u = t / 0.33
+            r, g, b = int(12 * u), int(24 * u), int(40 + 160 * u)
+        elif t < 0.66:
+            u = (t - 0.33) / 0.33
+            r, g, b = int(12 + 230 * u), int(24 + 196 * u), int(200 * (1.0 - u))
+        else:
+            u = (t - 0.66) / 0.34
+            r, g, b = 242, int(220 * (1.0 - u * 0.85)), int(20 * u)
+        lut_r.append(r)
+        lut_g.append(g)
+        lut_b.append(b)
+    return Image.merge("RGB", (diff_gray.point(lut_r), diff_gray.point(lut_g), diff_gray.point(lut_b)))
+
+
+def prepare_reference_artifacts(ref_path: Path, out_dir: Path, grid_step: int = 80) -> Image.Image:
+    """Center-crop to 16:9, resize to 1280x720, and write ref_1280x720.png + ref_grid.png."""
+    if not ref_path.is_file():
+        raise FileNotFoundError(f"Reference image not found: {ref_path}")
+    src = Image.open(ref_path).convert("RGB")
+    ref_img = ImageOps.fit(src, (1280, 720), method=Image.Resampling.LANCZOS)
+    ref_img.save(out_dir / "ref_1280x720.png")
+
+    grid_img = ref_img.copy()
+    draw = ImageDraw.Draw(grid_img, "RGBA")
+    w, h = grid_img.size
+    for x in range(0, w + 1, grid_step):
+        draw.line([(x, 0), (x, h)], fill=(255, 255, 255, 115), width=1)
+        if x < w:
+            label = str(x)
+            draw.rectangle([x + 2, 2, x + 30, 15], fill=(10, 14, 24, 185))
+            draw.text((x + 4, 3), label, fill=(255, 240, 160, 255))
+    for y in range(0, h + 1, grid_step):
+        draw.line([(0, y), (w, y)], fill=(255, 255, 255, 115), width=1)
+        if y > 0 and y < h:
+            label = str(y)
+            draw.rectangle([2, y + 2, 30, y + 15], fill=(10, 14, 24, 185))
+            draw.text((4, y + 3), label, fill=(255, 240, 160, 255))
+    grid_img.save(out_dir / "ref_grid.png")
+    return ref_img
+
+
+def generate_reference_comparison(ref_img: Image.Image, render_png: bytes, out_dir: Path) -> dict:
+    """Generate stacked/quadrant reference comparisons, diff heatmap, and quantitative metrics."""
+    render_img = Image.open(io.BytesIO(render_png)).convert("RGB")
+    if render_img.size != ref_img.size:
+        render_img = render_img.resize(ref_img.size, Image.Resampling.NEAREST)
+
+    mae = compute_image_mae(ref_img, render_img)
+    pixel_sim = (1.0 - mae / 255.0) * 100.0
+
+    ref_small = ref_img.resize((160, 90), Image.Resampling.BILINEAR)
+    ren_small = render_img.resize((160, 90), Image.Resampling.BILINEAR)
+    layout_mae = compute_image_mae(ref_small, ren_small)
+    layout_sim = (1.0 - layout_mae / 255.0) * 100.0
+    rgb_corr = compute_rgb_correlation(ref_img, render_img)
+
+    w, h = ref_img.size
+    stacked = Image.new("RGB", (w, h * 2))
+    stacked.paste(ref_img, (0, 0))
+    stacked.paste(render_img, (0, h))
+    stacked.save(out_dir / "compare_ref_vs_render.png")
+
+    build_heatmap_image(ref_img, render_img).save(out_dir / "diff_heatmap.png")
+
+    hw, hh = w // 2, h // 2
+    quads = {
+        "quad_ref_nw.png": (0, 0, hw, hh),
+        "quad_ref_ne.png": (hw, 0, w, hh),
+        "quad_ref_sw.png": (0, hh, hw, h),
+        "quad_ref_se.png": (hw, hh, w, h),
+    }
+    for name, box in quads.items():
+        pair = Image.new("RGB", (w, hh))
+        pair.paste(ref_img.crop(box), (0, 0))
+        pair.paste(render_img.crop(box), (hw, 0))
+        pair.save(out_dir / name)
+
+    return {
+        "layout_sim": round(layout_sim, 2),
+        "rgb_corr": round(rgb_corr, 2),
+        "pixel_sim": round(pixel_sim, 2),
+        "mae": round(mae, 2),
+    }
 
 
 def run_browser_qa(city_slug: str, out_dir: Path, run_switch_test: bool) -> tuple[list[str], list[str], dict]:
@@ -244,19 +372,47 @@ def run_browser_qa(city_slug: str, out_dir: Path, run_switch_test: bool) -> tupl
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Pixel City QA checks and generate zoomed visual crops.")
-    parser.add_argument("city_slug", help="Lowercase city slug (e.g., seoul, napoli, tokyo)")
+    parser.add_argument("city_slug", help="Lowercase city slug (e.g., seoul, napoli, busan, tokyo)")
     parser.add_argument("--out", help="Output directory for QA snapshots (defaults to system temp dir)")
     parser.add_argument("--skip-switch", action="store_true", help="Skip multi-city switch regression test")
+    parser.add_argument("--ref", help="Optional path to a visual reference image for Stage 0 grid & quantitative QA")
+    parser.add_argument(
+        "--prep-only",
+        action="store_true",
+        help="Only generate ref_1280x720.png and ref_grid.png (requires --ref; usable before worlds/<city>/ exists)",
+    )
     args = parser.parse_args()
 
+    if args.prep_only and not args.ref:
+        print("[ERROR] --prep-only requires --ref <image_path>.", file=sys.stderr)
+        return 1
+
     try:
-        city_slug = validate_city_slug(args.city_slug)
+        if args.prep_only:
+            city_slug = args.city_slug.strip().lower()
+            if not re.fullmatch(r"[a-z0-9-]+", city_slug):
+                raise ValueError(f"Invalid city slug '{args.city_slug}': use lowercase letters, digits, and hyphens.")
+        else:
+            city_slug = validate_city_slug(args.city_slug)
     except Exception as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
     out_dir = Path(args.out) if args.out else Path(tempfile.gettempdir()) / "pixel-city-qa" / city_slug
     ensure_clean_dir(out_dir)
+
+    ref_img: Image.Image | None = None
+    if args.ref:
+        try:
+            ref_img = prepare_reference_artifacts(Path(args.ref), out_dir)
+        except Exception as exc:
+            print(f"[ERROR] Failed to prepare reference image: {exc}", file=sys.stderr)
+            return 1
+        if args.prep_only:
+            print(f"=== Pixel City Reference Prep: {city_slug} ===")
+            print(f"Reference Artifacts: {out_dir}")
+            print("  - ref_1280x720.png, ref_grid.png")
+            return 0
 
     print(f"=== Pixel City QA: {city_slug} ===")
     all_errors = run_syntax_checks(city_slug)
@@ -267,6 +423,9 @@ def main() -> int:
         b_errors, b_warnings, report = run_browser_qa(city_slug, out_dir, not args.skip_switch)
         all_errors.extend(b_errors)
         all_warnings.extend(b_warnings)
+        full_png_path = out_dir / "full.png"
+        if ref_img is not None and full_png_path.is_file():
+            report["ref_metrics"] = generate_reference_comparison(ref_img, full_png_path.read_bytes(), out_dir)
     else:
         report = {}
 
@@ -280,12 +439,21 @@ def main() -> int:
     if "motion_delta" in report:
         md = report["motion_delta"]
         print(f"Live Motion Delta: t0->t3={md['t0_to_t3']} | t3->t6={md['t3_to_t6']}")
+    if "ref_metrics" in report:
+        rm = report["ref_metrics"]
+        print(
+            f"Reference Metrics: layout_sim={rm['layout_sim']}% | rgb_corr={rm['rgb_corr']}% | "
+            f"pixel_sim={rm['pixel_sim']}% | MAE={rm['mae']}"
+        )
     if "switch_regression" in report:
         print(f"Switch Regression: {report['switch_regression']}")
 
     print(f"Visual QA Artifacts: {out_dir}")
     print("  - full.png, quad_nw.png, quad_ne.png, quad_sw.png, quad_se.png")
     print("  - motion_t0.png, motion_t3.png, motion_t6.png")
+    if ref_img is not None:
+        print("  - ref_1280x720.png, ref_grid.png, compare_ref_vs_render.png, diff_heatmap.png")
+        print("  - quad_ref_nw.png, quad_ref_ne.png, quad_ref_sw.png, quad_ref_se.png")
 
     if all_warnings:
         print(f"\nWARNINGS ({len(all_warnings)}):")

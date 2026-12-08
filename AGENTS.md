@@ -18,6 +18,7 @@ Check the relevant category guide first depending on the nature of your task.
 | Documentation & Git | [documentation-and-git.md](./docs/agent/documentation-and-git.md) | `docs/plan/` conventions, per-city `assets/<city>/` & `docs/<city>/` organization, English commit & documentation policy |
 | World Pack Guide | [world-pack-guide.md](./docs/agent/world-pack-guide.md) | New city file structure, `MAP_CONFIG` schema, world-switch lifecycle contract, `manifest.js`, `tools/qa-city.py` & `capture-media.py` checklist |
 | City Generation Playbook | [city-generation-playbook.md](./docs/agent/city-generation-playbook.md) | Quality benchmark, 2D district grid, 3-round autonomous visual iteration loop + 6-axis scorecard, `createEntities` pattern, AI agent prompt template |
+| Reference-Image Pipeline | [reference-image-pipeline.md](./docs/agent/reference-image-pipeline.md) | 80px grid preprocessing (`tools/qa-city.py --ref`), Phase A quantitative heatmap QA, Phase B 3D/occlusion/pixel-readability audit, optional multi-agent role division |
 
 ---
 

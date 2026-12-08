@@ -30,6 +30,14 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
 
 ## Featured Cities
 
+### Busan, South Korea
+
+A sunlit coastal `1280×720` panorama of Busan built with the Reference-Image Pipeline — featuring Gwangan Bridge, Haeundae LCT & Beach, Blueline Park 3D Sky Capsules, Yongdusan Park (Busan Tower & Palgakjeong), Gamcheon Culture Village, Jagalchi Fish Market, Oryukdo Islands, and a 3D KTX train passing beneath the station canopy.
+
+<p align="center">
+  <img src="assets/busan/pixel-city-busan.png" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
+</p>
+
 ### Seoul, South Korea
 
 A golden-hour `1280×720` panorama of Seoul with live transit, watercraft, theme-park rides, runway takeoffs, and sky fireworks. ([25s 720p Video](assets/seoul/pixel-city-seoul-25s.mp4))
@@ -89,6 +97,7 @@ pixel-city/
 ├── assets/
 │   ├── favicon.svg             # 16×16 pixel-art SVG favicon
 │   ├── social-preview.png      # 1280×640 GitHub repository social preview
+│   ├── busan/                  # Busan overview media (PNG)
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
 │   └── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
 ├── engine/
@@ -108,11 +117,12 @@ pixel-city/
 │       └── foliage-kit.js      # Conifers, cypress, maple, ginkgo, broadleaf, pine & palm trees
 ├── worlds/
 │   ├── manifest.js             # Lightweight world catalog for O(1) lazy loading
+│   ├── busan/                  # Busan world pack (reference-image coastal panorama)
 │   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
 │   └── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
 ├── tools/
 │   ├── _city_runner.py         # Shared localhost server, Playwright & deterministic stepping helpers
-│   ├── qa-city.py              # Automated syntax, geometry, 2× quadrant zoom, motion & switch QA
+│   ├── qa-city.py              # Automated syntax, geometry, 2× zoom, motion, switch & --ref QA
 │   └── capture-media.py        # Official 1280×720 PNG, 10s 12fps GIF & 25s 30fps MP4 generator
 └── docs/
     ├── agent/                  # Architecture, coding standards, UI/UX & city generation playbook
@@ -145,9 +155,29 @@ Append `?dev=1` to the URL to unlock calibration and visual QA tools (isolated f
 
 ## Adding a New City
 
-Pixel City is built to expand across world cities without modifying `engine/`. Follow the comprehensive guides in [`docs/agent/`](docs/agent/) to match Seoul's visual density and living-world standard:
+Pixel City is built to expand across world cities without modifying `engine/`.
+
+### Recommended AI Workflow
+
+- **Recommended Model**: **Gemini 4 Neon** is recommended for authoring and iteratively refining new cities — delivering strong spatial precision, multi-pass HTML5 Canvas synthesis, and reliable visual QA across dense `1280×720` panoramas.
+- **Build from a Reference Image (Recommended)**: Providing a visual reference image (panorama illustration, photo, or concept art) produces far stronger composition, color harmony, and landmark fidelity than text-only generation. Use `tools/qa-city.py --ref` to normalize any image to `1280×720`, overlay an `80px` coordinate grid (`--prep-only`), and run automated visual/quantitative comparison (`compare_ref_vs_render.png`, `diff_heatmap.png`, `layout_sim`, `rgb_corr`) each round:
+
+```bash
+# Stage 0: normalize reference image & generate 80px coordinate grid
+python tools/qa-city.py <city> --ref <reference_image_path> --prep-only
+
+# Iterative QA: syntax, Zero-GC, walkability, motion, switch regression & ref comparison
+python tools/qa-city.py <city> --ref <reference_image_path>
+```
+
+> The pipeline runs seamlessly with a single agent by default and also includes an optional multi-agent / subagent role-division guide when parallel execution is requested.
+
+### Authoring Guides
+
+Follow the comprehensive guides in [`docs/agent/`](docs/agent/) to match the project's visual density and living-world standard:
 
 - [City Generation Playbook (Quality Benchmark, 3-Round Iteration SOP & AI Prompt Template)](docs/agent/city-generation-playbook.md)
+- [Reference-Image City Pipeline (Grid/Heatmap QA, Occlusion SOP & Optional Multi-Agent Roles)](docs/agent/reference-image-pipeline.md)
 - [World Pack Authoring Guide (`MAP_CONFIG` Schema, Lifecycle Rules & Pre-Ship Checklist)](docs/agent/world-pack-guide.md)
 - [Architecture Guide](docs/agent/architecture.md)
 - [Coding Standards](docs/agent/coding-standards.md)

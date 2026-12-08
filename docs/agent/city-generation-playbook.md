@@ -2,6 +2,9 @@
 
 This playbook is the mandatory standard operating protocol for all agents creating a new city in **Pixel City**. Its goal is to guarantee that every new city (e.g., London, Paris, Tokyo, New York, Venice, Rome) matches the **handcrafted 16-bit density, architectural authenticity, storytelling depth, and living-world energy** established by the flagship reference worlds—**Seoul** (`worlds/seoul/`, walkable overlook panorama) and **Napoli** (`worlds/napoli/`, coastal racing & custom simulation panorama).
 
+
+> **Working from a Visual Reference Image?** Follow [reference-image-pipeline.md](./reference-image-pipeline.md) for `80px` coordinate grid preprocessing (`tools/qa-city.py --ref`), two-phase quantitative/visual QA, overhead occlusion rules, and optional multi-agent/subagent role division.
+
 > **Core Rule — Never Ship a 1-Shot Render**:
 > A city delivered after a single build pass—or with only 4–5 isolated landmarks surrounded by generic boxes and flat green fill—**fails Visual QA**. Every city must meet the **Quantitative Density & Content Benchmark** below, progress through **Stage 0 → Pass 1 → Pass 2 → Pass 3 → Pass 4**, and complete **at least 3 autonomous visual render-inspect-refine rounds** using `tools/qa-city.py` before declaring completion.
 

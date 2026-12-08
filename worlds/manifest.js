@@ -11,6 +11,18 @@
 
   PixelCity.registerManifest([
     {
+      id: 'busan',
+      name: 'Busan',
+      country: 'Korea',
+      title: 'Gwangan Bridge, Haeundae & Jagalchi Harbor',
+      scripts: [
+        'worlds/busan/map-config.js?v=1.0.0',
+        'worlds/busan/sprites.js?v=1.0.0',
+        'worlds/busan/backdrop.js?v=1.0.0',
+        'worlds/busan/effects.js?v=1.0.0'
+      ]
+    },
+    {
       id: 'seoul',
       name: 'Seoul',
       country: 'Korea',
