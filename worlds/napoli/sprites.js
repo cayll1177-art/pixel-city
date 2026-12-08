@@ -673,15 +673,32 @@
     return off.canvas;
   }
 
-  function ensureCarFramesBuilt(atlas) {
-    if (cachedCarFrames) return;
-    cachedCarFrames = new Array(CAR_SPECS.length);
+  function hasValidCarFrames() {
+    if (!cachedCarFrames || cachedCarFrames.length !== CAR_SPECS.length) return false;
     for (var c = 0; c < CAR_SPECS.length; c++) {
-      var frames = new Array(ANGLE_STEPS);
-      for (var a = 0; a < ANGLE_STEPS; a++) {
-        frames[a] = buildSingleCarFrame(atlas, CAR_SPECS[c], a);
+      var frames = cachedCarFrames[c];
+      if (!frames || frames.length !== ANGLE_STEPS) return false;
+      var f0 = frames[0];
+      if (!f0 || f0.width === 0 || f0.height === 0) return false;
+    }
+    return true;
+  }
+
+  function ensureCarFramesBuilt(atlas) {
+    if (!cachedCarFrames || cachedCarFrames.length !== CAR_SPECS.length) {
+      cachedCarFrames = new Array(CAR_SPECS.length);
+    }
+    for (var c = 0; c < CAR_SPECS.length; c++) {
+      var frames = cachedCarFrames[c];
+      if (!frames || frames.length !== ANGLE_STEPS) {
+        frames = new Array(ANGLE_STEPS);
+        cachedCarFrames[c] = frames;
       }
-      cachedCarFrames[c] = frames;
+      for (var a = 0; a < ANGLE_STEPS; a++) {
+        if (!frames[a] || frames[a].width === 0 || frames[a].height === 0) {
+          frames[a] = buildSingleCarFrame(atlas, CAR_SPECS[c], a);
+        }
+      }
       if (atlas) {
         atlas.worldSprites = atlas.worldSprites || {};
         atlas.worldSprites['racing_car_' + CAR_SPECS[c].numStr] = frames[0];
@@ -2266,11 +2283,13 @@
     var angIdx = ((normAng / TWO_PI) * ANGLE_STEPS + 0.5) | 0;
     if (angIdx >= ANGLE_STEPS) angIdx = 0;
     var frameCanvas = cachedCarFrames[car._idx][angIdx];
-    ctx.drawImage(
-      frameCanvas,
-      (bx - CAR_FRAME_HALF + 0.5) | 0,
-      (by - CAR_FRAME_HALF - 0.5) | 0
-    );
+    if (frameCanvas && frameCanvas.width > 0 && frameCanvas.height > 0) {
+      ctx.drawImage(
+        frameCanvas,
+        (bx - CAR_FRAME_HALF + 0.5) | 0,
+        (by - CAR_FRAME_HALF - 0.5) | 0
+      );
+    }
 
     // 4. Rotating Wheel Tread Ticks & Glowing Orange Brake Discs Under Heavy Braking (2x scaled)
     var treadTick = ((car._wheelPhase * 2.0) | 0) & 1;
@@ -2453,7 +2472,7 @@
         var sprite = cachedProps[propKey];
         var dx = (x - ox) | 0;
         var dy = (yBase - oy) | 0;
-        if (sprite) {
+        if (sprite && sprite.width > 0 && sprite.height > 0) {
           ctx.drawImage(sprite, dx, dy);
         }
 
@@ -2525,7 +2544,7 @@
   };
 
   world.createEntities = function (EntityFactory, cfg) {
-    if (!cachedCarFrames || !cachedProps.start_gantry) {
+    if (!hasValidCarFrames() || !cachedProps.start_gantry || cachedProps.start_gantry.width === 0) {
       world.buildSprites(null, cfg);
     }
 
