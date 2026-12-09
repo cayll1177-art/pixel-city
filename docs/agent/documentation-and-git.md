@@ -25,7 +25,7 @@ As new cities are added to `Pixel City`, all city-specific files MUST be isolate
 
 - **Assets (`assets/<city_slug>/`)**: Store city-specific overview media (`pixel-city-<city_slug>.gif`, `pixel-city-<city_slug>.png`, optional `.mp4`) inside `assets/<city_slug>/` (e.g., `assets/seoul/`, `assets/napoli/`). Reserve the `assets/` root exclusively for shared repository assets (`favicon.svg`, `social-preview.png`).
 - **City-Specific Docs (`docs/<city_slug>/`)**: Place any city-specific documentation inside `docs/<city_slug>/` so shared guides in `docs/agent/` remain city-agnostic.
-- **README Showcase Policy**: `README.md` displays only full-panorama overview visuals per city (animated GIFs / wide stills) rather than district-by-district close-up grids.
+- **README Showcase Policy**: `README.md` features **one** animated hero GIF at the top and displays all cities in a **2-column gallery of crisp still PNGs** (`pixel-city-<city_slug>.png`) with links to each city's animated GIF and 25s 720p video (no district close-up grids, and avoid embedding multiple auto-playing GIFs in the gallery).
 
 ## 4. Git Commit & Documentation Language Policy
 

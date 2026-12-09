@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/busan/pixel-city-busan.gif" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
+</p>
+
 <h1 align="center">Pixel City</h1>
 
 <p align="center">
@@ -30,37 +34,56 @@ Every building facade, tiled roof, neon signboard, water reflection, moving vehi
 
 ## Featured Cities
 
-### Busan, South Korea
-
-A sunlit coastal `1280×720` panorama of Busan built with the Reference-Image Pipeline — featuring Gwangan Bridge, Haeundae LCT & Beach, Blueline Park 3D Sky Capsules, Yongdusan Park (Busan Tower & Palgakjeong), Gamcheon Culture Village, Jagalchi Fish Market, Oryukdo Islands, and a 3D KTX train passing beneath the station canopy. ([25s 720p Video](assets/busan/pixel-city-busan-25s.mp4))
-
-<p align="center">
-  <img src="assets/busan/pixel-city-busan.gif" alt="Pixel City — Busan Live 16-Bit Pixel Panorama" width="100%">
-</p>
-
-### Seoul, South Korea
-
-A golden-hour `1280×720` panorama of Seoul with live transit, watercraft, theme-park rides, runway takeoffs, and sky fireworks. ([25s 720p Video](assets/seoul/pixel-city-seoul-25s.mp4))
-
-<p align="center">
-  <img src="assets/seoul/pixel-city-seoul.gif" alt="Pixel City — Seoul Live 16-Bit Pixel Panorama" width="100%">
-</p>
-
-### Napoli, Italy
-
-A Mediterranean `1280×720` racing panorama of Napoli & the Amalfi Coast featuring live rally stages, express rail, coastal harbor traffic, and Mount Vesuvius. ([25s 720p Video](assets/napoli/pixel-city-napoli-25s.mp4))
-
-<p align="center">
-  <img src="assets/napoli/pixel-city-napoli.gif" alt="Pixel City — Napoli Live 16-Bit Pixel Panorama" width="100%">
-</p>
-
-### Bang Bao, Koh Chang, Thailand
-
-A tropical `1280×720` lagoon panorama of Bang Bao Pier on Koh Chang — featuring wooden stilt shops & thatched seafood pavilions, the red-and-white harbor lighthouse, crescent sandy beach, lush jungle headlands, turquoise waters, and bobbing long-tail boats & island ferries. ([25s 720p Video](assets/bang-bao/pixel-city-bang-bao-25s.mp4))
-
-<p align="center">
-  <img src="assets/bang-bao/pixel-city-bang-bao.gif" alt="Pixel City — Bang Bao Live 16-Bit Pixel Panorama" width="100%">
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/busan/pixel-city-busan.gif">
+        <img src="assets/busan/pixel-city-busan.png" alt="Pixel City — Busan, South Korea" width="100%">
+      </a><br>
+      <strong>Busan, South Korea</strong><br>
+      <a href="assets/busan/pixel-city-busan.gif">Animated GIF</a> · <a href="assets/busan/pixel-city-busan-25s.mp4">25s 720p Video</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/seoul/pixel-city-seoul.gif">
+        <img src="assets/seoul/pixel-city-seoul.png" alt="Pixel City — Seoul, South Korea" width="100%">
+      </a><br>
+      <strong>Seoul, South Korea</strong><br>
+      <a href="assets/seoul/pixel-city-seoul.gif">Animated GIF</a> · <a href="assets/seoul/pixel-city-seoul-25s.mp4">25s 720p Video</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/napoli/pixel-city-napoli.gif">
+        <img src="assets/napoli/pixel-city-napoli.png" alt="Pixel City — Napoli, Italy" width="100%">
+      </a><br>
+      <strong>Napoli, Italy</strong><br>
+      <a href="assets/napoli/pixel-city-napoli.gif">Animated GIF</a> · <a href="assets/napoli/pixel-city-napoli-25s.mp4">25s 720p Video</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/bang-bao/pixel-city-bang-bao.gif">
+        <img src="assets/bang-bao/pixel-city-bang-bao.png" alt="Pixel City — Bang Bao, Koh Chang, Thailand" width="100%">
+      </a><br>
+      <strong>Bang Bao, Koh Chang, Thailand</strong><br>
+      <a href="assets/bang-bao/pixel-city-bang-bao.gif">Animated GIF</a> · <a href="assets/bang-bao/pixel-city-bang-bao-25s.mp4">25s 720p Video</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/preikestolen/pixel-city-preikestolen.gif">
+        <img src="assets/preikestolen/pixel-city-preikestolen.png" alt="Pixel City — Preikestolen, Norway" width="100%">
+      </a><br>
+      <strong>Preikestolen, Norway</strong><br>
+      <a href="assets/preikestolen/pixel-city-preikestolen.gif">Animated GIF</a> · <a href="assets/preikestolen/pixel-city-preikestolen-25s.mp4">25s 720p Video</a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/niagara/pixel-city-niagara.gif">
+        <img src="assets/niagara/pixel-city-niagara.png" alt="Pixel City — Niagara Falls, Canada / USA" width="100%">
+      </a><br>
+      <strong>Niagara Falls, Canada / USA</strong><br>
+      <a href="assets/niagara/pixel-city-niagara.gif">Animated GIF</a> · <a href="assets/niagara/pixel-city-niagara-25s.mp4">25s 720p Video</a>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -108,7 +131,9 @@ pixel-city/
 │   ├── busan/                  # Busan overview media (GIF, PNG, 25s MP4)
 │   ├── seoul/                  # Seoul overview media (GIF, PNG, 25s MP4)
 │   ├── napoli/                 # Napoli overview media (GIF, PNG, 25s MP4)
-│   └── bang-bao/               # Bang Bao overview media (GIF, PNG, 25s MP4)
+│   ├── bang-bao/               # Bang Bao overview media (GIF, PNG, 25s MP4)
+│   ├── preikestolen/           # Preikestolen overview media (GIF, PNG, 25s MP4)
+│   └── niagara/                # Niagara Falls overview media (GIF, PNG, 25s MP4)
 ├── engine/
 │   ├── style.css               # Strict 16-bit retro UI theme tokens (0px radius)
 │   ├── core.js                 # Namespace, MathUtils, PolylineSampler, InputManager, SoundEngine
@@ -129,7 +154,9 @@ pixel-city/
 │   ├── busan/                  # Busan world pack (reference-image coastal panorama)
 │   ├── seoul/                  # Seoul world pack (config, sprites, 3-pass backdrop, live effects)
 │   ├── napoli/                 # Napoli world pack (config, sprites, backdrop, live racing effects)
-│   └── bang-bao/               # Bang Bao, Koh Chang world pack (tropical stilt pier & lagoon panorama)
+│   ├── bang-bao/               # Bang Bao, Koh Chang world pack (tropical stilt pier & lagoon panorama)
+│   ├── preikestolen/           # Preikestolen, Norway world pack (Pulpit Rock & Lysefjord panorama)
+│   └── niagara/                # Niagara Falls world pack (Horseshoe & American Falls gorge panorama)
 ├── tools/
 │   ├── _city_runner.py         # Shared localhost server, Playwright & deterministic stepping helpers
 │   ├── qa-city.py              # Automated syntax, geometry, 2× zoom, motion, switch & --ref QA

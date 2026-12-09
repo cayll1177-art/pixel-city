@@ -59,6 +59,34 @@
         'worlds/bang-bao/backdrop-pass3.js?v=1.0.0',
         'worlds/bang-bao/effects.js?v=1.0.0'
       ]
+    },
+    {
+      id: 'preikestolen',
+      name: 'Preikestolen',
+      country: 'Norway',
+      title: 'Pulpit Rock & Lysefjord (604m)',
+      scripts: [
+        'worlds/preikestolen/map-config.js?v=1.0.0',
+        'worlds/preikestolen/sprites.js?v=1.0.0',
+        'worlds/preikestolen/backdrop-pass1.js?v=1.0.0',
+        'worlds/preikestolen/backdrop-pass2.js?v=1.0.0',
+        'worlds/preikestolen/backdrop-pass3.js?v=1.0.0',
+        'worlds/preikestolen/effects.js?v=1.0.0'
+      ]
+    },
+    {
+      id: 'niagara',
+      name: 'Niagara Falls',
+      country: 'Canada / USA',
+      title: 'Horseshoe Falls, American Falls & Niagara Gorge',
+      scripts: [
+        'worlds/niagara/map-config.js?v=1.0.0',
+        'worlds/niagara/sprites.js?v=1.0.0',
+        'worlds/niagara/backdrop-pass1.js?v=1.0.0',
+        'worlds/niagara/backdrop-pass2.js?v=1.0.0',
+        'worlds/niagara/backdrop-pass3.js?v=1.0.0',
+        'worlds/niagara/effects.js?v=1.0.0'
+      ]
     }
   ]);
 })(window);
