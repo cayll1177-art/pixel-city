@@ -5,16 +5,14 @@
    ========================================================================== */
 (function (global) {
   'use strict';
-
   const PixelCity = global.PixelCity;
   if (!PixelCity || typeof PixelCity.registerManifest !== 'function') return;
-
   PixelCity.registerManifest([
     {
       id: 'busan',
-      name: 'Busan',
-      country: 'Korea',
-      title: 'Gwangan Bridge, Haeundae & Jagalchi Harbor',
+      name: '釜山',
+      country: '韩国',
+      title: '广安大桥、海云台与札嘎其港',
       scripts: [
         'worlds/busan/map-config.js?v=1.0.0',
         'worlds/busan/sprites.js?v=1.0.0',
@@ -24,9 +22,9 @@
     },
     {
       id: 'seoul',
-      name: 'Seoul',
-      country: 'Korea',
-      title: 'Namsan & Seoul Panorama',
+      name: '首尔',
+      country: '韩国',
+      title: '南山与首尔全景',
       scripts: [
         'worlds/seoul/map-config.js?v=1.0.0',
         'worlds/seoul/sprites.js?v=1.0.0',
@@ -36,9 +34,9 @@
     },
     {
       id: 'napoli',
-      name: 'Napoli',
-      country: 'Italy',
-      title: 'Mediterranean Racing Championship',
+      name: '那不勒斯',
+      country: '意大利',
+      title: '地中海赛车锦标赛',
       scripts: [
         'worlds/napoli/map-config.js?v=1.0.0',
         'worlds/napoli/sprites.js?v=1.0.0',
@@ -48,9 +46,9 @@
     },
     {
       id: 'bang-bao',
-      name: 'Bang Bao',
-      country: 'Thailand',
-      title: 'Bang Bao Pier & Koh Chang Lagoon',
+      name: '邦宝',
+      country: '泰国',
+      title: '邦宝码头与象岛泻湖',
       scripts: [
         'worlds/bang-bao/map-config.js?v=1.0.0',
         'worlds/bang-bao/sprites.js?v=1.0.0',
@@ -62,9 +60,9 @@
     },
     {
       id: 'preikestolen',
-      name: 'Preikestolen',
-      country: 'Norway',
-      title: 'Pulpit Rock & Lysefjord (604m)',
+      name: '布道石',
+      country: '挪威',
+      title: '布道石与吕瑟峡湾 (604米)',
       scripts: [
         'worlds/preikestolen/map-config.js?v=1.0.0',
         'worlds/preikestolen/sprites.js?v=1.0.0',
@@ -76,9 +74,9 @@
     },
     {
       id: 'niagara',
-      name: 'Niagara Falls',
-      country: 'Canada / USA',
-      title: 'Horseshoe Falls, American Falls & Niagara Gorge',
+      name: '尼亚加拉瀑布',
+      country: '加拿大 / 美国',
+      title: '马蹄瀑布、美国瀑布与尼亚加拉峡谷',
       scripts: [
         'worlds/niagara/map-config.js?v=1.0.0',
         'worlds/niagara/sprites.js?v=1.0.0',
